@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPI Tracker — Content Strategist & Video Producer</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    /* ============================================
+       DESIGN TOKENS & THEME VARIABLES
+    ============================================ */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --navy-950: #0a1929;
+      --navy-900: #0f2942;
+      --navy-800: #163a5f;
+      --navy-700: #1e4d7b;
+      --navy-600: #2563eb;
+      --orange-600: #ea580c;
+      --orange-500: #f97316;
+      --orange-400: #fb923c;
+      --orange-100: #ffedd5;
+
+      /* Light Theme */
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-sidebar: #0f2942;
+      --text-sidebar: #e2e8f0;
+      --text-sidebar-muted: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --info-bg: #dbeafe;
+      --info-text: #1e40af;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --sidebar-width: 260px;
+      --header-height: 64px;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-sidebar: #070d19;
+      --text-sidebar: #f1f5f9;
+      --text-sidebar-muted: #64748b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+
+      --success-bg: rgba(22, 101, 52, 0.35);
+      --success-text: #86efac;
+      --warning-bg: rgba(146, 64, 14, 0.35);
+      --warning-text: #fde68a;
+      --danger-bg: rgba(153, 27, 27, 0.35);
+      --danger-text: #fca5a5;
+      --info-bg: rgba(30, 64, 175, 0.35);
+      --info-text: #93c5fd;
+      --orange-100: rgba(249, 115, 22, 0.2);
+    }
+
+    /* ============================================
+       RESET & BASE
+    ============================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: var(--navy-600);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* ============================================
+       APP LAYOUT (SIDEBAR + MAIN)
+    ============================================ */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-sidebar-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-sidebar-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font-weight: 500;
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(249,115,22,0.22), rgba(249,115,22,0.06));
+      color: #fff;
+      border-left: 3px solid var(--orange-500);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: var(--text-sidebar-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .sync-dot.online { background: #22c55e; }
+    .sync-dot.syncing { background: #f59e0b; animation: pulse 1s infinite; }
+    .sync-dot.offline { background: #ef4444; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 35;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: var(--header-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .content-wrapper {
+      padding: 24px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================
+       BUTTONS, INPUTS, BADGES
+    ============================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--navy-900);
+      color: #fff;
+    }
+    [data-theme="dark"] .btn-primary {
+      background: var(--navy-600);
+    }
+    .btn-primary:hover {
+      background: var(--navy-800);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--orange-500);
+      color: #fff;
+    }
+    .btn-accent:hover {
+      background: var(--orange-600);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: transparent;
+    }
+    .btn-danger:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 7px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+    }
+    .btn-icon:hover { background: var(--border); }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-control:focus {
+      border-color: var(--orange-500);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    textarea.form-control {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success-text); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); }
+    .badge-orange { background: var(--orange-100); color: var(--orange-600); }
+    .badge-neutral { background: var(--bg-surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* ============================================
+       CARDS & GRIDS
+    ============================================ */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: var(--bg-surface);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .filter-bar .form-control {
+      width: auto;
+      min-width: 150px;
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero-score-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-900) 0%, #1a3f66 65%, #224b75 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(249,115,22,0.32), transparent 70%);
+      top: -60px;
+      right: -50px;
+    }
+
+    .hero-score-value {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin: 8px 0;
+    }
+
+    .hero-score-value span {
+      font-size: 20px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .kpi-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-score-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kpi-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: var(--bg-surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--navy-600), var(--orange-500));
+      transition: width 0.35s ease;
+    }
+
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alert-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-alt);
+      border-left: 3px solid var(--orange-500);
+      font-size: 13px;
+    }
+    .alert-item.danger { border-left-color: #ef4444; background: var(--danger-bg); color: var(--danger-text); }
+    .alert-item.warning { border-left-color: #f59e0b; background: var(--warning-bg); color: var(--warning-text); }
+    .alert-item.success { border-left-color: #22c55e; background: var(--success-bg); color: var(--success-text); }
+
+    /* ============================================
+       TABLES
+    ============================================ */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-surface-alt);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    th:hover { color: var(--text-main); }
+
+    tbody tr:hover { background: var(--bg-surface-alt); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .stat-mini {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-mini-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .stat-mini-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--text-main); }
+    .stat-mini-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ============================================
+       CALENDAR VIEW
+    ============================================ */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cal-day-header {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 0;
+    }
+    .cal-cell {
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      background: var(--bg-surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cal-cell.empty { background: transparent; border-style: dashed; opacity: 0.45; }
+    .cal-cell.today { border-color: var(--orange-500); box-shadow: inset 0 0 0 1px var(--orange-500); }
+    .cal-date-num { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    .cal-chip {
+      font-size: 10.5px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--info-bg);
+      color: var(--info-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .cal-chip.sadu { background: var(--orange-100); color: var(--orange-600); }
+
+    /* ============================================
+       CHECKLIST & TAG LISTS
+    ============================================ */
+    .checklist-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-alt);
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .tag-pill button {
+      background: none;
+      border: none;
+      color: var(--danger-text);
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0 2px;
+    }
+
+    /* ============================================
+       MODAL & TOAST
+    ============================================ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 41, 0.65);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 660px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.2s ease;
+    }
+    .modal-box.small { max-width: 420px; }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--navy-900);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--orange-500);
+      animation: slideIn 0.25s ease;
+    }
+    .toast.success { border-left-color: #22c55e; }
+    .toast.error { border-left-color: #ef4444; }
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ============================================
+       REPORT STYLING
+    ============================================ */
+    .report-sheet {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .report-header {
+      border-bottom: 3px solid var(--navy-900);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .report-section {
+      margin-bottom: 22px;
+    }
+    .report-section h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy-900);
+      background: var(--bg-surface-alt);
+      padding: 8px 12px;
+      border-left: 4px solid var(--orange-500);
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    [data-theme="dark"] .report-section h4 { color: #fff; }
+
+    /* ============================================
+       BOTTOM NAV (MOBILE)
+    ============================================ */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      z-index: 35;
+      padding: 6px 4px;
+      justify-content: space-around;
+    }
+    .bottom-nav button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--orange-500); }
+    .bottom-nav svg { width: 20px; height: 20px; }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 1024px) {
+      .hero-score-grid { grid-template-columns: 1fr; }
+      .charts-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open { display: block; }
+      .main-area { margin-left: 0; padding-bottom: 64px; }
+      .hamburger-btn { display: inline-flex; }
+      .bottom-nav { display: flex; }
+      .content-wrapper { padding: 14px; }
+      .topbar { padding: 0 14px; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .calendar-grid { grid-template-columns: repeat(7, minmax(46px, 1fr)); overflow-x: auto; }
+      .cal-cell { min-height: 68px; padding: 4px; }
+    }
+
+    /* ============================================
+       PRINT CSS (A4 RAPI UNTUK EXPORT PDF)
+    ============================================ */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 11px;
+      }
+      .sidebar, .topbar, .bottom-nav, .no-print, .toast-container, .modal-overlay {
+        display: none !important;
+      }
+      .main-area {
+        margin-left: 0 !important;
+        padding-bottom: 0 !important;
+      }
+      .content-wrapper {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .tab-panel { display: none !important; }
+      #tab-laporan { display: block !important; }
+      .report-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .report-section { page-break-inside: avoid; }
+      table { min-width: 100% !important; font-size: 10.5px; }
+      th, td { padding: 6px 8px; border: 1px solid #cbd5e1; }
+      th { background: #f1f5f9 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .report-section h4 { background: #f1f5f9 !important; color: #0f2942 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">KP</div>
+      <div class="brand-text">
+        <h1>KPI Tracker</h1>
+        <span>Content & Video Producer</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <button class="nav-item active" data-tab="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-tab="content-plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Content Plan (KPI 1)
+      </button>
+      <button class="nav-item" data-tab="produksi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        Log Produksi (KPI 2&3)
+      </button>
+      <button class="nav-item" data-tab="performa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Performa Konten (KPI 4)
+      </button>
+      <button class="nav-item" data-tab="usulan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        Evaluasi & Usulan (KPI 4)
+      </button>
+      <button class="nav-item" data-tab="inisiatif">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        Inisiatif & Skill (KPI 5)
+      </button>
+      <button class="nav-item" data-tab="laporan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Laporan
+      </button>
+      <button class="nav-item" data-tab="pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Pengaturan
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sync-pill">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncStatusText">Mode Lokal / Cache</span>
+      </div>
+      <div id="sidebarProfile" style="font-size:11.5px; opacity:0.85;"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h2 class="page-title" id="pageTitle">Dashboard KPI</h2>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" id="btnSyncNow" title="Sinkronisasi dengan Google Sheets">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Sinkron</span>
+        </button>
+        <button class="btn-icon" id="btnThemeToggle" title="Ganti Mode Terang / Gelap" aria-label="Ganti Tema">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content-wrapper">
+      <!-- =====================================
+           TAB 1: DASHBOARD
+      ====================================== -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="filter-bar">
+          <div>
+            <label class="form-hint" for="dashMonthFilter" style="display:block;">Bulan</label>
+            <input type="month" id="dashMonthFilter" class="form-control" />
+          </div>
+          <div>
+            <label class="form-hint" for="dashBrandFilter" style="display:block;">Brand</label>
+            <select id="dashBrandFilter" class="form-control"></select>
+          </div>
+          <div style="margin-left:auto; display:flex; gap:8px; align-items:flex-end;">
+            <button class="btn btn-accent btn-sm" onclick="openProduksiModal()">+ Log Produksi Cepat</button>
+          </div>
+        </div>
+
+        <div class="hero-score-grid">
+          <div class="hero-card">
+            <div>
+              <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:rgba(255,255,255,0.75);">Total Skor KPI Bulan Ini</div>
+              <div class="hero-score-value" id="dashTotalScore">0,0 <span>/ 100</span></div>
+              <div id="dashScoreBadge" class="badge badge-orange" style="margin-top:4px;">Menghitung...</div>
+            </div>
+            <div style="margin-top:16px; font-size:12px; color:rgba(255,255,255,0.8);" id="dashHeroSummary">
+              Ringkasan performa dari 5 indikator utama.
+            </div>
+          </div>
+          <div class="kpi-grid-5" id="dashKpiCards"></div>
+        </div>
+
+        <div class="charts-grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tren Skor KPI per Bulan</div>
+                <div class="card-subtitle">Perkembangan skor total 6 bulan terakhir</div>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartMonthlyTrend"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tren Skor per Minggu (Bulan Terpilih)</div>
+                <div class="card-subtitle">Estimasi konsistensi produksi & kualitas mingguan</div>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartWeeklyTrend"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Panel Peringatan Otomatis</div>
+              <div class="card-subtitle">Hal yang perlu segera ditindaklanjuti</div>
+            </div>
+          </div>
+          <div class="alert-list" id="dashWarnings"></div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           TAB 2: CONTENT PLAN (KPI 1)
+      ====================================== -->
+      <section class="tab-panel" id="tab-content-plan">
+        <div class="grid-stats" id="planStats"></div>
+
+        <div class="filter-bar">
+          <input type="text" id="planSearch" class="form-control" placeholder="Cari judul, campaign, pilar..." style="min-width:210px;" />
+          <input type="month" id="planMonthFilter" class="form-control" />
+          <select id="planBrandFilter" class="form-control"></select>
+          <select id="planStatusFilter" class="form-control">
+            <option value="">Semua Status</option>
+            <option value="Draft">Draft</option>
+            <option value="Diajukan">Diajukan</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+          <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="btnPlanToggleView">Tampilan Kalender</button>
+            <button class="btn btn-accent btn-sm" onclick="openPlanModal()">+ Tambah Plan</button>
+          </div>
+        </div>
+
+        <div class="card" id="planTableCard">
+          <div class="table-wrap">
+            <table id="planTable">
+              <thead>
+                <tr>
+                  <th data-sort="tanggalRencana">Tgl Tayang</th>
+                  <th data-sort="brand">Brand</th>
+                  <th data-sort="judul">Judul / Ide Konten</th>
+                  <th data-sort="pilar">Pilar & Campaign</th>
+                  <th data-sort="kanal">Kanal & Format</th>
+                  <th data-sort="status">Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="planTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="planCalendarCard" style="display:none;">
+          <div class="card-header">
+            <div class="card-title" id="planCalTitle">Kalender Bulanan</div>
+            <div class="card-subtitle">Klik item untuk edit</div>
+          </div>
+          <div class="calendar-grid" id="planCalendarGrid"></div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           TAB 3: LOG PRODUKSI (KPI 2 & 3)
+      ====================================== -->
+      <section class="tab-panel" id="tab-produksi">
+        <div class="grid-stats" id="prodStats"></div>
+
+        <div class="filter-bar">
+          <input type="text" id="prodSearch" class="form-control" placeholder="Cari judul konten..." style="min-width:200px;" />
+          <input type="month" id="prodMonthFilter" class="form-control" />
+          <select id="prodBrandFilter" class="form-control"></select>
+          <select id="prodKanalFilter" class="form-control"></select>
+          <div style="margin-left:auto;">
+            <button class="btn btn-accent btn-sm" onclick="openProduksiModal()">+ Input Produksi Cepat</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table id="prodTable">
+              <thead>
+                <tr>
+                  <th data-sort="tanggalRencana">Rencana / Tayang</th>
+                  <th data-sort="brand">Brand</th>
+                  <th data-sort="judul">Judul & Kanal</th>
+                  <th data-sort="jumlahRevisi">Revisi</th>
+                  <th>1st Pass & QC</th>
+                  <th>Kepatuhan Brief</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="prodTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           TAB 4: PERFORMA KONTEN (KPI 4)
+      ====================================== -->
+      <section class="tab-panel" id="tab-performa">
+        <div class="filter-bar">
+          <input type="text" id="perfSearch" class="form-control" placeholder="Cari judul konten..." style="min-width:200px;" />
+          <input type="month" id="perfMonthFilter" class="form-control" />
+          <select id="perfBrandFilter" class="form-control"></select>
+          <div style="margin-left:auto;">
+            <button class="btn btn-accent btn-sm" onclick="openPerformaModal()">+ Input Metrik</button>
+          </div>
+        </div>
+
+        <div class="charts-grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Rata-rata ER% per Kanal</div></div>
+            <div class="chart-box"><canvas id="chartPerfKanal"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Rata-rata ER% per Format</div></div>
+            <div class="chart-box"><canvas id="chartPerfFormat"></canvas></div>
+          </div>
+        </div>
+
+        <div class="charts-grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Perbandingan Performa per Brand (Views & ER%)</div></div>
+            <div class="chart-box"><canvas id="chartPerfBrand"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Top 5 & Bottom 5 Konten (berdasarkan ER%)</div></div>
+            <div id="perfTopBottom" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table id="perfTable">
+              <thead>
+                <tr>
+                  <th data-sort="tanggalAmbil">Tgl Ambil</th>
+                  <th>Konten & Brand</th>
+                  <th data-sort="views">Views</th>
+                  <th data-sort="reach">Reach</th>
+                  <th>Interaksi (L/C/Sh/Sv)</th>
+                  <th data-sort="er">ER%</th>
+                  <th data-sort="followers">+Followers</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="perfTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           TAB 5: EVALUASI & USULAN (KPI 4)
+      ====================================== -->
+      <section class="tab-panel" id="tab-usulan">
+        <div class="grid-stats" id="usulanStats"></div>
+
+        <div class="filter-bar">
+          <input type="text" id="usulanSearch" class="form-control" placeholder="Cari temuan atau usulan..." style="min-width:200px;" />
+          <input type="month" id="usulanMonthFilter" class="form-control" />
+          <select id="usulanBrandFilter" class="form-control"></select>
+          <select id="usulanStatusFilter" class="form-control">
+            <option value="">Semua Status</option>
+            <option value="Diajukan">Diajukan</option>
+            <option value="Dijalankan">Dijalankan</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+          <div style="margin-left:auto;">
+            <button class="btn btn-accent btn-sm" onclick="openUsulanModal()">+ Tambah Usulan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table id="usulanTable">
+              <thead>
+                <tr>
+                  <th data-sort="tanggal">Tanggal</th>
+                  <th data-sort="brand">Brand</th>
+                  <th>Temuan Data</th>
+                  <th>Usulan Perbaikan</th>
+                  <th>Metrik Sebelum → Sesudah</th>
+                  <th data-sort="status">Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usulanTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           TAB 6: INISIATIF & PENGEMBANGAN (KPI 5)
+      ====================================== -->
+      <section class="tab-panel" id="tab-inisiatif">
+        <div class="grid-stats" id="inisiatifStats"></div>
+
+        <div class="filter-bar">
+          <input type="text" id="initSearch" class="form-control" placeholder="Cari deskripsi atau dampak..." style="min-width:200px;" />
+          <input type="month" id="initMonthFilter" class="form-control" />
+          <select id="initKategoriFilter" class="form-control">
+            <option value="">Semua Kategori</option>
+            <option value="Inisiatif">Inisiatif</option>
+            <option value="Skill baru">Skill baru</option>
+            <option value="Pelatihan">Pelatihan</option>
+            <option value="Kolaborasi">Kolaborasi</option>
+            <option value="Apresiasi">Apresiasi</option>
+          </select>
+          <div style="margin-left:auto;">
+            <button class="btn btn-accent btn-sm" onclick="openInisiatifModal()">+ Tambah Entri</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table id="initTable">
+              <thead>
+                <tr>
+                  <th data-sort="tanggal">Tanggal</th>
+                  <th data-sort="kategori">Kategori</th>
+                  <th>Deskripsi</th>
+                  <th>Dampak</th>
+                  <th>Bukti</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="initTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           TAB 7: LAPORAN
+      ====================================== -->
+      <section class="tab-panel" id="tab-laporan">
+        <div class="filter-bar no-print">
+          <div>
+            <label class="form-hint" style="display:block;">Jenis Laporan</label>
+            <select id="repType" class="form-control">
+              <option value="bulanan">Laporan Bulanan</option>
+              <option value="mingguan">Laporan Mingguan</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-hint" style="display:block;">Bulan</label>
+            <input type="month" id="repMonth" class="form-control" />
+          </div>
+          <div id="repWeekWrap" style="display:none;">
+            <label class="form-hint" style="display:block;">Minggu ke-</label>
+            <select id="repWeek" class="form-control">
+              <option value="1">Minggu 1 (Tgl 1–7)</option>
+              <option value="2">Minggu 2 (Tgl 8–14)</option>
+              <option value="3">Minggu 3 (Tgl 15–21)</option>
+              <option value="4">Minggu 4 (Tgl 22–akhir)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-hint" style="display:block;">Brand</label>
+            <select id="repBrand" class="form-control"></select>
+          </div>
+          <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="exportJSON()">Export JSON</button>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">Export PDF (A4)</button>
+          </div>
+        </div>
+
+        <div class="report-sheet" id="reportSheet"></div>
+      </section>
+
+      <!-- =====================================
+           TAB 8: PENGATURAN
+      ====================================== -->
+      <section class="tab-panel" id="tab-pengaturan">
+        <div class="charts-grid-2">
+          <!-- Koneksi Google Sheets -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Koneksi Google Sheets (Apps Script)</div>
+                <div class="card-subtitle">Data dicache otomatis di browser (localStorage) agar tetap jalan saat offline.</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">URL Web App Google Apps Script</label>
+              <input type="url" id="setWebAppUrl" class="form-control" placeholder="https://script.google.com/macros/s/XXXX/exec" />
+              <span class="form-hint">Deploy Code.gs sebagai Web App dengan akses "Anyone", lalu tempel URL di sini.</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="saveSettings()">Simpan Pengaturan</button>
+              <button class="btn btn-accent btn-sm" onclick="syncFromServer()">Tarik Data dari Sheet</button>
+              <button class="btn btn-outline btn-sm" onclick="pushAllToServer()">Kirim Semua Lokal → Sheet</button>
+            </div>
+          </div>
+
+          <!-- Profil Laporan -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Profil Header Laporan</div>
+                <div class="card-subtitle">Ditampilkan pada Laporan Bulanan/Mingguan & PDF</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Lengkap</label>
+              <input type="text" id="setNama" class="form-control" placeholder="Nama Anda" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Jabatan</label>
+              <input type="text" id="setJabatan" class="form-control" placeholder="Content Strategist & Video Producer" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="saveSettings()">Simpan Profil</button>
+              <button class="btn btn-outline btn-sm" onclick="confirmLoadDummy()">Muat Ulang Data Contoh</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid-2">
+          <!-- Target Indikator -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Target per Indikator</div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">On-Time Rate (%)</label>
+                <input type="number" id="setTargetOnTime" class="form-control" min="1" max="100" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">First-Pass Approval (%)</label>
+                <input type="number" id="setTargetFirstPass" class="form-control" min="1" max="100" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">QC Pass Rate (%)</label>
+                <input type="number" id="setTargetQC" class="form-control" min="1" max="100" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Kepatuhan Brief (%)</label>
+                <input type="number" id="setTargetBrief" class="form-control" min="1" max="100" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Campaign Alignment (%)</label>
+                <input type="number" id="setTargetCampaign" class="form-control" min="1" max="100" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Min. Usulan / Bulan</label>
+                <input type="number" id="setTargetUsulan" class="form-control" min="1" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Min. Inisiatif / Bulan</label>
+                <input type="number" id="setTargetInisiatif" class="form-control" min="1" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tenggat Plan (Tgl bulan sblm)</label>
+                <input type="number" id="setTenggatPlan" class="form-control" min="1" max="31" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="saveSettings()">Simpan Target</button>
+          </div>
+
+          <!-- Bobot KPI -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Bobot 5 KPI (Total harus 100%)</div>
+                <div class="card-subtitle" id="bobotTotalHint">Total saat ini: 100%</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">KPI 1 — Content Plan (%)</label>
+              <input type="number" id="setBobot1" class="form-control bobot-input" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">KPI 2 — Produksi & QC (%)</label>
+              <input type="number" id="setBobot2" class="form-control bobot-input" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">KPI 3 — Kualitas & Brief (%)</label>
+              <input type="number" id="setBobot3" class="form-control bobot-input" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">KPI 4 — Evaluasi & Usulan (%)</label>
+              <input type="number" id="setBobot4" class="form-control bobot-input" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">KPI 5 — Inisiatif & Skill (%)</label>
+              <input type="number" id="setBobot5" class="form-control bobot-input" min="0" max="100" />
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="saveSettings()">Simpan Bobot</button>
+          </div>
+        </div>
+
+        <!-- Master Data Lists -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Daftar Master (Brand, Kanal, Format, Pilar)</div></div>
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label">Brand</label>
+              <div class="tag-list" id="tagBrands"></div>
+              <div style="display:flex; gap:6px; margin-bottom:14px;">
+                <input type="text" id="newBrand" class="form-control" placeholder="Tambah brand..." />
+                <button class="btn btn-outline btn-sm" onclick="addMasterTag('brands','newBrand')">Tambah</button>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Kanal</label>
+              <div class="tag-list" id="tagKanals"></div>
+              <div style="display:flex; gap:6px; margin-bottom:14px;">
+                <input type="text" id="newKanal" class="form-control" placeholder="Tambah kanal..." />
+                <button class="btn btn-outline btn-sm" onclick="addMasterTag('kanals','newKanal')">Tambah</button>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Format Konten</label>
+              <div class="tag-list" id="tagFormats"></div>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="newFormat" class="form-control" placeholder="Tambah format..." />
+                <button class="btn btn-outline btn-sm" onclick="addMasterTag('formats','newFormat')">Tambah</button>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Pilar Konten</label>
+              <div class="tag-list" id="tagPilars"></div>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="newPilar" class="form-control" placeholder="Tambah pilar..." />
+                <button class="btn btn-outline btn-sm" onclick="addMasterTag('pilars','newPilar')">Tambah</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- BOTTOM NAV (MOBILE) -->
+<nav class="bottom-nav no-print" id="bottomNav">
+  <button class="active" data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dash</button>
+  <button data-tab="content-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Plan</button>
+  <button data-tab="produksi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Prod</button>
+  <button data-tab="performa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Perf</button>
+  <button data-tab="laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>Laporan</button>
+</nav>
+
+<!-- GLOBAL FORM MODAL -->
+<div class="modal-overlay" id="formModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="formModalTitle">Form Data</h3>
+      <button class="btn-icon" onclick="closeModal('formModal')" aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal-body" id="formModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('formModal')">Batal</button>
+      <button class="btn btn-accent" id="formModalSaveBtn">Simpan Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL (PENGGANTI window.confirm) -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box small">
+    <div class="modal-header">
+      <h3 id="confirmModalTitle">Konfirmasi</h3>
+      <button class="btn-icon" onclick="closeModal('confirmModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmModalMessage"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">Batal</button>
+      <button class="btn btn-danger" id="confirmModalOkBtn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================================
+   1. KONSTANTA, DEFAULT SETTINGS & DATA CONTOH (DUMMY)
+============================================================================ */
+const STORAGE_KEY = 'kpi_tracker_cs_vp_v1';
+const BRIEF_ITEMS = [
+  { key: 'hook', label: 'Hook Kuat (3 dtk awal)' },
+  { key: 'durasi', label: 'Durasi Sesuai' },
+  { key: 'rasio', label: 'Rasio & Safe Zone' },
+  { key: 'cta', label: 'CTA Jelas' },
+  { key: 'pesan', label: 'Pesan Utama Tepat' }
+];
+
+const DEFAULT_SETTINGS = {
+  webAppUrl: '',
+  nama: 'Raka Pratama',
+  jabatan: 'Content Strategist & Video Producer',
+  targetOnTime: 90,
+  targetFirstPass: 80,
+  targetQC: 95,
+  targetBrief: 90,
+  targetCampaign: 100,
+  targetUsulan: 4,
+  targetInisiatif: 2,
+  tenggatPlan: 25,
+  bobot: [20, 25, 20, 20, 15],
+  brands: ['SADU Burger & Coffee', 'Azuraya Grup', 'Azuraya Store'],
+  kanals: ['Instagram', 'TikTok', 'Facebook', 'Threads', 'YouTube'],
+  formats: ['Reels', 'Feed', 'Carousel', 'Story', 'TikTok', 'YouTube Short', 'Video Panjang'],
+  pilars: ['Promo & Penawaran', 'Edukasi', 'Behind The Scene', 'Testimoni & UGC', 'Branding / Story']
+};
+
+function getCurrentMonthStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getPrevMonthStr(monthStr, offset = 1) {
+  const [y, m] = monthStr.split('-').map(Number);
+  const d = new Date(y, m - 1 - offset, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function formatDateID(dateStr) {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return dateStr;
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatMonthID(monthStr) {
+  if (!monthStr) return '-';
+  const [y, m] = monthStr.split('-').map(Number);
+  const d = new Date(y, m - 1, 1);
+  return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+}
+
+function formatNum(n, dec = 0) {
+  return Number(n || 0).toLocaleString('id-ID', {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec
+  });
+}
+
+function uid(prefix = 'ID') {
+  return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+}
+
+function buildDummyData() {
+  const cur = getCurrentMonthStr();
+  const prev1 = getPrevMonthStr(cur, 1);
+  const prev2 = getPrevMonthStr(cur, 2);
+
+  return {
+    settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+    ContentPlan: [
+      { id: 'CP-001', bulan: cur, brand: 'SADU Burger & Coffee', judul: 'POV: Bikin Smash Burger Jam 10 Pagi', pilar: 'Behind The Scene', campaign: 'Launch Menu Double Smash', kanal: 'Instagram', format: 'Reels', tanggalRencana: `${cur}-03`, status: 'Disetujui', tanggalDisetujui: `${prev1}-23`, catatan: 'Fokus audio ASMR grill.' },
+      { id: 'CP-002', bulan: cur, brand: 'SADU Burger & Coffee', judul: 'Promo Bundling Kopi Susu + Burger', pilar: 'Promo & Penawaran', campaign: 'Gajian Hemat SADU', kanal: 'TikTok', format: 'TikTok', tanggalRencana: `${cur}-07`, status: 'Disetujui', tanggalDisetujui: `${prev1}-23`, catatan: 'Gunakan hook harga.' },
+      { id: 'CP-003', bulan: cur, brand: 'Azuraya Store', judul: 'Unboxing Koleksi Baru Akhir Tahun', pilar: 'Branding / Story', campaign: 'Year End Glow', kanal: 'Instagram', format: 'Reels', tanggalRencana: `${cur}-10`, status: 'Disetujui', tanggalDisetujui: `${prev1}-24`, catatan: 'Transisi cepat.' },
+      { id: 'CP-004', bulan: cur, brand: 'Azuraya Grup', judul: '3 Nilai Layanan yang Kami Pegang', pilar: 'Edukasi', campaign: 'Brand Trust Q4', kanal: 'YouTube', format: 'YouTube Short', tanggalRencana: `${cur}-14`, status: 'Disetujui', tanggalDisetujui: `${prev1}-24`, catatan: 'Tone profesional hangat.' },
+      { id: 'CP-005', bulan: cur, brand: 'SADU Burger & Coffee', judul: 'Rating Jujur Customer Pertama Kali', pilar: 'Testimoni & UGC', campaign: 'Launch Menu Double Smash', kanal: 'TikTok', format: 'TikTok', tanggalRencana: `${cur}-18`, status: 'Diajukan', tanggalDisetujui: '', catatan: 'Menunggu approval final.' },
+      { id: 'CP-006', bulan: cur, brand: 'Azuraya Store', judul: 'Tips Mix & Match Outfit Santai', pilar: 'Edukasi', campaign: '', kanal: 'Instagram', format: 'Carousel', tanggalRencana: `${cur}-21`, status: 'Draft', tanggalDisetujui: '', catatan: 'Perlu tentukan campaign.' },
+      { id: 'CP-007', bulan: prev1, brand: 'SADU Burger & Coffee', judul: 'Cerita Biji Kopi Lokal Pilihan', pilar: 'Branding / Story', campaign: 'Kopi Lokal Juara', kanal: 'Instagram', format: 'Reels', tanggalRencana: `${prev1}-08`, status: 'Disetujui', tanggalDisetujui: `${prev2}-22`, catatan: '' },
+      { id: 'CP-008', bulan: prev1, brand: 'Azuraya Grup', judul: 'Highlight Event Komunitas Azuraya', pilar: 'Behind The Scene', campaign: 'Community Day', kanal: 'Facebook', format: 'Feed', tanggalRencana: `${prev1}-16`, status: 'Disetujui', tanggalDisetujui: `${prev2}-22`, catatan: '' }
+    ],
+    Produksi: [
+      { id: 'PR-001', planId: 'CP-001', brand: 'SADU Burger & Coffee', judul: 'POV: Bikin Smash Burger Jam 10 Pagi', kanal: 'Instagram', format: 'Reels', tanggalRencana: `${cur}-03`, tanggalTayang: `${cur}-03`, jumlahRevisi: 0, firstPass: 'Y', lolosQC: 'Y', brief: 'hook,durasi,rasio,cta,pesan', link: 'https://instagram.com/p/demo1', catatan: 'Lancar tanpa kendala.' },
+      { id: 'PR-002', planId: 'CP-002', brand: 'SADU Burger & Coffee', judul: 'Promo Bundling Kopi Susu + Burger', kanal: 'TikTok', format: 'TikTok', tanggalRencana: `${cur}-07`, tanggalTayang: `${cur}-07`, jumlahRevisi: 1, firstPass: 'N', lolosQC: 'Y', brief: 'hook,durasi,rasio,cta', link: 'https://tiktok.com/@demo/2', catatan: 'Revisi teks harga di detik 5.' },
+      { id: 'PR-003', planId: 'CP-003', brand: 'Azuraya Store', judul: 'Unboxing Koleksi Baru Akhir Tahun', kanal: 'Instagram', format: 'Reels', tanggalRencana: `${cur}-10`, tanggalTayang: `${cur}-10`, jumlahRevisi: 0, firstPass: 'Y', lolosQC: 'Y', brief: 'hook,durasi,rasio,cta,pesan', link: 'https://instagram.com/p/demo3', catatan: 'Lighting studio bagus.' },
+      { id: 'PR-004', planId: 'CP-004', brand: 'Azuraya Grup', judul: '3 Nilai Layanan yang Kami Pegang', kanal: 'YouTube', format: 'YouTube Short', tanggalRencana: `${cur}-14`, tanggalTayang: `${cur}-15`, jumlahRevisi: 2, firstPass: 'N', lolosQC: 'Y', brief: 'hook,durasi,rasio,pesan', link: 'https://youtube.com/shorts/demo4', catatan: 'Telat 1 hari karena revisi VO.' },
+      { id: 'PR-005', planId: '', brand: 'SADU Burger & Coffee', judul: 'Thread: 5 Rekomendasi Menu Hujan', kanal: 'Threads', format: 'Feed', tanggalRencana: `${cur}-12`, tanggalTayang: `${cur}-12`, jumlahRevisi: 0, firstPass: 'Y', lolosQC: 'Y', brief: 'hook,cta,pesan', link: 'https://threads.net/demo5', catatan: 'Konten reaktif cuaca.' },
+      { id: 'PR-006', planId: 'CP-007', brand: 'SADU Burger & Coffee', judul: 'Cerita Biji Kopi Lokal Pilihan', kanal: 'Instagram', format: 'Reels', tanggalRencana: `${prev1}-08`, tanggalTayang: `${prev1}-08`, jumlahRevisi: 0, firstPass: 'Y', lolosQC: 'Y', brief: 'hook,durasi,rasio,cta,pesan', link: 'https://instagram.com/p/demo6', catatan: '' },
+      { id: 'PR-007', planId: 'CP-008', brand: 'Azuraya Grup', judul: 'Highlight Event Komunitas Azuraya', kanal: 'Facebook', format: 'Feed', tanggalRencana: `${prev1}-16`, tanggalTayang: `${prev1}-16`, jumlahRevisi: 0, firstPass: 'Y', lolosQC: 'Y', brief: 'durasi,rasio,cta,pesan', link: 'https://facebook.com/demo7', catatan: '' }
+    ],
+    Performa: [
+      { id: 'PF-001', kontenId: 'PR-001', tanggalAmbil: `${cur}-10`, views: 48200, reach: 31500, likes: 2450, comments: 185, shares: 410, saves: 520, avgWatch: '18 dtk', followers: 142 },
+      { id: 'PF-002', kontenId: 'PR-002', tanggalAmbil: `${cur}-14`, views: 29400, reach: 19800, likes: 1120, comments: 94, shares: 215, saves: 310, avgWatch: '12 dtk', followers: 68 },
+      { id: 'PF-003', kontenId: 'PR-003', tanggalAmbil: `${cur}-15`, views: 19800, reach: 14200, likes: 980, comments: 62, shares: 130, saves: 290, avgWatch: '15 dtk', followers: 51 },
+      { id: 'PF-004', kontenId: 'PR-004', tanggalAmbil: `${cur}-18`, views: 6200, reach: 4900, likes: 145, comments: 12, shares: 18, saves: 24, avgWatch: '9 dtk', followers: 11 },
+      { id: 'PF-005', kontenId: 'PR-005', tanggalAmbil: `${cur}-16`, views: 8400, reach: 6100, likes: 290, comments: 48, shares: 65, saves: 40, avgWatch: '-', followers: 19 },
+      { id: 'PF-006', kontenId: 'PR-006', tanggalAmbil: `${prev1}-18`, views: 35100, reach: 24000, likes: 1620, comments: 110, shares: 280, saves: 390, avgWatch: '17 dtk', followers: 95 },
+      { id: 'PF-007', kontenId: 'PR-007', tanggalAmbil: `${prev1}-25`, views: 5400, reach: 4100, likes: 120, comments: 15, shares: 20, saves: 10, avgWatch: '-', followers: 8 }
+    ],
+    Usulan: [
+      { id: 'US-001', tanggal: `${cur}-06`, brand: 'SADU Burger & Coffee', temuan: 'Video ASMR grill memiliki avg watch time 35% lebih tinggi.', usulan: 'Perbanyak shot close-up masak di 3 detik pertama semua Reels F&B.', link: 'https://instagram.com/p/demo1', status: 'Dijalankan', metrikSebelum: 'ER 5,1%', metrikSesudah: 'ER 8,7%', kesimpulan: 'Berdampak positif signifikan.' },
+      { id: 'US-002', tanggal: `${cur}-11`, brand: 'Azuraya Store', temuan: 'Save rate tertinggi berasal dari konten tips mix & match.', usulan: 'Buat seri mingguan Carousel edukasi styling 5 slide.', link: '', status: 'Dijalankan', metrikSebelum: 'Save 1,2%', metrikSesudah: 'Save 2,1%', kesimpulan: 'Berdampak positif, layak dilanjutkan.' },
+      { id: 'US-003', tanggal: `${cur}-15`, brand: 'Azuraya Grup', temuan: 'YouTube Short korporat memiliki drop-off di detik 4.', usulan: 'Ubah opening langsung ke masalah/pertanyaan audiens.', link: 'https://youtube.com/shorts/demo4', status: 'Diajukan', metrikSebelum: 'Avg watch 9 dtk', metrikSesudah: '', kesimpulan: '' },
+      { id: 'US-004', tanggal: `${prev1}-20`, brand: 'SADU Burger & Coffee', temuan: 'Jam tayang siang (11:30) lebih ramai interaksi daripada sore.', usulan: 'Pindahkan jadwal tayang promo makan siang ke 11:00–11:30.', link: '', status: 'Dijalankan', metrikSebelum: 'Reach 14k', metrikSesudah: 'Reach 22k', kesimpulan: 'Positif, reach naik 57%.' }
+    ],
+    Inisiatif: [
+      { id: 'IN-001', tanggal: `${cur}-05`, kategori: 'Inisiatif', deskripsi: 'Membuat template brief & QC checklist standar untuk kedua brand.', dampak: 'Mempercepat proses review tim dan menekan revisi minor.', link: '' },
+      { id: 'IN-002', tanggal: `${cur}-12`, kategori: 'Skill baru', deskripsi: 'Belajar teknik color grading cinematic DaVinci Resolve untuk video kopi.', dampak: 'Visual Reels kopi SADU terlihat lebih premium dan konsisten.', link: '' },
+      { id: 'IN-003', tanggal: `${prev1}-14`, kategori: 'Kolaborasi', deskripsi: 'Sesi brainstorming bulanan bersama barista & tim store Azuraya.', dampak: 'Menghasilkan 12 ide konten autentik dari lapangan.', link: '' }
+    ]
+  };
+}
+
+/* ============================================================================
+   2. STATE & STORAGE (OFFLINE-FIRST)
+============================================================================ */
+let state = loadState();
+let planViewMode = 'table'; // 'table' | 'calendar'
+let sortState = { plan: {}, prod: {}, perf: {}, usulan: {}, init: {} };
+let charts = {};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {}),
+        ContentPlan: Array.isArray(parsed.ContentPlan) ? parsed.ContentPlan : [],
+        Produksi: Array.isArray(parsed.Produksi) ? parsed.Produksi : [],
+        Performa: Array.isArray(parsed.Performa) ? parsed.Performa : [],
+        Usulan: Array.isArray(parsed.Usulan) ? parsed.Usulan : [],
+        Inisiatif: Array.isArray(parsed.Inisiatif) ? parsed.Inisiatif : []
+      };
+    }
+  } catch (e) {
+    console.warn('Gagal membaca localStorage, memakai data default:', e);
+  }
+  const dummy = buildDummyData();
+  saveStateLocal(dummy);
+  return dummy;
+}
+
+function saveStateLocal(data = state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    showToast('Penyimpanan lokal penuh!', 'error');
+  }
+}
+
+function setSyncStatus(mode, text) {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncStatusText');
+  if (dot) dot.className = `sync-dot ${mode}`;
+  if (txt) txt.textContent = text;
+}
+
+/* ============================================================================
+   3. INTEGRASI GOOGLE APPS SCRIPT (CORS-FRIENDLY text/plain)
+============================================================================ */
+async function apiPost(sheet, action, payload) {
+  const url = (state.settings.webAppUrl || '').trim();
+  if (!url) return null; // Mode lokal saja
+  if (!navigator.onLine) {
+    setSyncStatus('offline', 'Offline (Tersimpan Lokal)');
+    return null;
+  }
+  try {
+    setSyncStatus('syncing', 'Menyinkronkan...');
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ sheet, action, data: payload })
+    });
+    const json = await res.json();
+    if (json && json.ok) {
+      setSyncStatus('online', 'Tersinkron ke Sheet');
+      return json;
+    } else {
+      throw new Error(json?.error || 'Gagal menyimpan ke Sheet');
+    }
+  } catch (err) {
+    console.error('API POST Error:', err);
+    setSyncStatus('offline', 'Gagal Sync (Cache Lokal)');
+    showToast('Perubahan disimpan lokal. Gagal kirim ke Sheet: ' + err.message, 'error');
+    return null;
+  }
+}
+
+async function syncFromServer() {
+  const url = (state.settings.webAppUrl || '').trim();
+  if (!url) {
+    showToast('Masukkan URL Web App terlebih dahulu di tab Pengaturan.', 'error');
+    return;
+  }
+  if (!navigator.onLine) {
+    setSyncStatus('offline', 'Sedang Offline');
+    showToast('Tidak ada koneksi internet. Menampilkan data cache lokal.', 'error');
+    return;
+  }
+  try {
+    setSyncStatus('syncing', 'Mengambil data...');
+    const res = await fetch(`${url}?sheet=ALL`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Respons tidak valid');
+
+    ['ContentPlan', 'Produksi', 'Performa', 'Usulan', 'Inisiatif'].forEach(s => {
+      if (Array.isArray(json.data[s])) state[s] = json.data[s];
+    });
+    if (json.data.Pengaturan && json.data.Pengaturan.length > 0) {
+      const pRow = json.data.Pengaturan.find(r => r.key === 'appSettings');
+      if (pRow && pRow.value) {
+        try {
+          const parsedSet = JSON.parse(pRow.value);
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, parsedSet, { webAppUrl: url });
+        } catch (e) {}
+      }
+    }
+    saveStateLocal();
+    populateAllFilters();
+    renderAll();
+    setSyncStatus('online', 'Tersinkron ke Sheet');
+    showToast('Data berhasil disinkronkan dari Google Sheets!', 'success');
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('offline', 'Gagal Konek Sheet');
+    showToast('Gagal mengambil data dari Sheet: ' + err.message, 'error');
+  }
+}
+
+async function pushAllToServer() {
+  const url = (state.settings.webAppUrl || '').trim();
+  if (!url) {
+    showToast('Isi URL Web App terlebih dahulu.', 'error');
+    return;
+  }
+  openConfirm('Kirim Semua Data ke Sheet?', 'Semua data lokal saat ini akan dikirim/ditimpa ke Google Sheets Anda. Lanjutkan?', async () => {
+    const payload = {
+      ContentPlan: state.ContentPlan,
+      Produksi: state.Produksi,
+      Performa: state.Performa,
+      Usulan: state.Usulan,
+      Inisiatif: state.Inisiatif,
+      Pengaturan: [{ id: 'SET-001', key: 'appSettings', value: JSON.stringify(state.settings) }]
+    };
+    const res = await apiPost('ALL', 'replaceAll', payload);
+    if (res && res.ok) showToast('Semua data lokal berhasil dikirim ke Google Sheets!', 'success');
+  });
+}
+
+/* ============================================================================
+   4. FUNGSI PERHITUNGAN SKOR KPI (TERPISAH AGAR MUDAH DIUBAH)
+============================================================================ */
+function hitungSkorKPI(bulan, brandFilter = '') {
+  const s = state.settings;
+  const matchBrand = (b) => !brandFilter || b === brandFilter;
+  const matchMonth = (d) => !bulan || (d && String(d).startsWith(bulan));
+
+  // Filter data per bulan & brand
+  const plans = state.ContentPlan.filter(p => (p.bulan === bulan || matchMonth(p.tanggalRencana)) && matchBrand(p.brand));
+  const prods = state.Produksi.filter(p => matchMonth(p.tanggalRencana || p.tanggalTayang) && matchBrand(p.brand));
+  const usulans = state.Usulan.filter(u => matchMonth(u.tanggal) && matchBrand(u.brand));
+  const inisiatifs = state.Inisiatif.filter(i => matchMonth(i.tanggal));
+
+  // Helper capaian (aktual / target, max 100%)
+  const cap = (actual, target) => {
+    if (!target || target <= 0) return 0;
+    return Math.min(1, Math.max(0, actual / target));
+  };
+
+  // --- KPI 1: Content Plan (Campaign Alignment & Persetujuan Tepat Waktu) ---
+  const alignedCount = plans.filter(p => (p.campaign && p.campaign.trim() !== '') || (p.pilar && p.pilar.trim() !== '')).length;
+  const campaignAlignPct = plans.length > 0 ? (alignedCount / plans.length) * 100 : 0;
+
+  // Tenggat = tanggal `tenggatPlan` di bulan sebelumnya
+  const prevMonth = getPrevMonthStr(bulan || getCurrentMonthStr(), 1);
+  const tenggatDate = `${prevMonth}-${String(s.tenggatPlan || 25).padStart(2, '0')}`;
+  const approvedPlans = plans.filter(p => p.status === 'Disetujui' && p.tanggalDisetujui);
+  const onTimePlan = plans.length > 0 && approvedPlans.some(p => p.tanggalDisetujui <= tenggatDate);
+  const planApprovedPct = plans.length === 0 ? 0 : (onTimePlan ? 100 : (approvedPlans.length > 0 ? 50 : 0));
+
+  const capaianKpi1 = (cap(campaignAlignPct, s.targetCampaign) + (planApprovedPct / 100)) / 2;
+
+  // --- KPI 2: Target Produksi & QC (On-time Rate & QC Pass Rate) ---
+  const onTimeCount = prods.filter(p => p.tanggalTayang && p.tanggalRencana && p.tanggalTayang <= p.tanggalRencana).length;
+  const onTimeRate = prods.length > 0 ? (onTimeCount / prods.length) * 100 : 0;
+  const qcPassCount = prods.filter(p => p.lolosQC === 'Y').length;
+  const qcPassRate = prods.length > 0 ? (qcPassCount / prods.length) * 100 : 0;
+
+  const capaianKpi2 = (cap(onTimeRate, s.targetOnTime) + cap(qcPassRate, s.targetQC)) / 2;
+
+  // --- KPI 3: Kualitas Konten (First-Pass Approval & Kepatuhan Brief) ---
+  const firstPassCount = prods.filter(p => p.firstPass === 'Y').length;
+  const firstPassRate = prods.length > 0 ? (firstPassCount / prods.length) * 100 : 0;
+  const briefScores = prods.map(p => {
+    const items = (p.brief || '').split(',').map(x => x.trim()).filter(Boolean);
+    return (items.length / BRIEF_ITEMS.length) * 100;
+  });
+  const briefAvgPct = briefScores.length > 0 ? briefScores.reduce((a, b) => a + b, 0) / briefScores.length : 0;
+
+  const capaianKpi3 = (cap(firstPassRate, s.targetFirstPass) + cap(briefAvgPct, s.targetBrief)) / 2;
+
+  // --- KPI 4: Evaluasi & Usulan (Jumlah Usulan vs Target & % Dijalankan) ---
+  const usulanCount = usulans.length;
+  const usulanExecuted = usulans.filter(u => u.status === 'Dijalankan').length;
+  const usulanExecutedPct = usulanCount > 0 ? (usulanExecuted / usulanCount) * 100 : 0;
+  const usulanPositive = usulans.filter(u => /positif|naik|meningkat/i.test(u.kesimpulan || '')).length;
+  const usulanPositivePct = usulanExecuted > 0 ? (usulanPositive / usulanExecuted) * 100 : 0;
+
+  const capaianKpi4 = (cap(usulanCount, s.targetUsulan) + cap(usulanExecutedPct, 100)) / 2;
+
+  // --- KPI 5: Inisiatif & Pengembangan Diri ---
+  const initCount = inisiatifs.length;
+  const capaianKpi5 = cap(initCount, s.targetInisiatif);
+
+  // Skor Akhir dengan Bobot
+  const [b1, b2, b3, b4, b5] = s.bobot || [20, 25, 20, 20, 15];
+  const s1 = capaianKpi1 * b1;
+  const s2 = capaianKpi2 * b2;
+  const s3 = capaianKpi3 * b3;
+  const s4 = capaianKpi4 * b4;
+  const s5 = capaianKpi5 * b5;
+  const total = s1 + s2 + s3 + s4 + s5;
+
+  return {
+    total,
+    kpis: [
+      { id: 1, title: 'KPI 1: Content Plan', score: s1, weight: b1, pct: capaianKpi1 * 100, detail: `Align: ${formatNum(campaignAlignPct, 0)}% • Tepat tenggat: ${onTimePlan ? 'Ya' : 'Belum'}` },
+      { id: 2, title: 'KPI 2: Produksi & QC', score: s2, weight: b2, pct: capaianKpi2 * 100, detail: `On-time: ${formatNum(onTimeRate, 0)}% • QC: ${formatNum(qcPassRate, 0)}%` },
+      { id: 3, title: 'KPI 3: Kualitas & Brief', score: s3, weight: b3, pct: capaianKpi3 * 100, detail: `1st-pass: ${formatNum(firstPassRate, 0)}% • Brief: ${formatNum(briefAvgPct, 0)}%` },
+      { id: 4, title: 'KPI 4: Evaluasi & Usulan', score: s4, weight: b4, pct: capaianKpi4 * 100, detail: `Usulan: ${usulanCount}/${s.targetUsulan} • Jalan: ${formatNum(usulanExecutedPct, 0)}%` },
+      { id: 5, title: 'KPI 5: Inisiatif & Skill', score: s5, weight: b5, pct: capaianKpi5 * 100, detail: `Entri: ${initCount}/${s.targetInisiatif} bulan ini` }
+    ],
+    metrics: {
+      plansCount: plans.length, campaignAlignPct, onTimePlan, tenggatDate,
+      prodsCount: prods.length, onTimeRate, qcPassRate, firstPassRate, briefAvgPct,
+      usulanCount, usulanExecuted, usulanExecutedPct, usulanPositivePct,
+      initCount
+    }
+  };
+}
+
+/* ============================================================================
+   5. NAVIGASI, TEMA, MODAL & TOAST
+============================================================================ */
+function showToast(msg, type = 'info') {
+  const c = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3400);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openConfirm(title, message, onOk) {
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalMessage').textContent = message;
+  const okBtn = document.getElementById('confirmModalOkBtn');
+  okBtn.onclick = () => {
+    closeModal('confirmModal');
+    if (onOk) onOk();
+  };
+  openModal('confirmModal');
+}
+
+const TAB_TITLES = {
+  'dashboard': 'Dashboard KPI',
+  'content-plan': 'Content Plan (KPI 1)',
+  'produksi': 'Log Produksi (KPI 2 & 3)',
+  'performa': 'Performa Konten (KPI 4)',
+  'usulan': 'Evaluasi & Usulan (KPI 4)',
+  'inisiatif': 'Inisiatif & Pengembangan (KPI 5)',
+  'laporan': 'Laporan Mingguan & Bulanan',
+  'pengaturan': 'Pengaturan & Sinkronisasi'
+};
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(`tab-${tabId}`);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('#sidebarNav .nav-item, #bottomNav button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabId);
+  });
+
+  document.getElementById('pageTitle').textContent = TAB_TITLES[tabId] || 'KPI Tracker';
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+
+  if (tabId === 'dashboard') renderDashboard();
+  if (tabId === 'performa') renderPerforma();
+  if (tabId === 'laporan') renderLaporan();
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('kpi_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('kpi_theme', cur);
+  renderDashboard();
+  renderPerforma();
+}
+
+/* ============================================================================
+   6. POPULATE DROPDOWNS & FILTERS
+============================================================================ */
+function fillSelect(el, items, includeAll = true, allLabel = 'Semua') {
+  if (!el) return;
+  const val = el.value;
+  el.innerHTML = (includeAll ? `<option value="">${allLabel}</option>` : '') +
+    items.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join('');
+  if (items.includes(val) || (includeAll && val === '')) el.value = val;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function populateAllFilters() {
+  const s = state.settings;
+  fillSelect(document.getElementById('dashBrandFilter'), s.brands, true, 'Semua Brand');
+  fillSelect(document.getElementById('planBrandFilter'), s.brands, true, 'Semua Brand');
+  fillSelect(document.getElementById('prodBrandFilter'), s.brands, true, 'Semua Brand');
+  fillSelect(document.getElementById('prodKanalFilter'), s.kanals, true, 'Semua Kanal');
+  fillSelect(document.getElementById('perfBrandFilter'), s.brands, true, 'Semua Brand');
+  fillSelect(document.getElementById('usulanBrandFilter'), s.brands, true, 'Semua Brand');
+  fillSelect(document.getElementById('repBrand'), s.brands, true, 'Semua Brand');
+
+  const cur = getCurrentMonthStr();
+  ['dashMonthFilter', 'planMonthFilter', 'prodMonthFilter', 'perfMonthFilter', 'usulanMonthFilter', 'initMonthFilter', 'repMonth'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value) el.value = cur;
+  });
+
+  document.getElementById('sidebarProfile').textContent = `${s.nama} • ${s.jabatan}`;
+}
+
+/* ============================================================================
+   7. RENDER TAB 1: DASHBOARD
+============================================================================ */
+function renderDashboard() {
+  const bulan = document.getElementById('dashMonthFilter').value || getCurrentMonthStr();
+  const brand = document.getElementById('dashBrandFilter').value || '';
+  const res = hitungSkorKPI(bulan, brand);
+
+  document.getElementById('dashTotalScore').innerHTML = `${formatNum(res.total, 1)} <span>/ 100</span>`;
+  const badge = document.getElementById('dashScoreBadge');
+  if (res.total >= 85) { badge.className = 'badge badge-success'; badge.textContent = 'Sangat Baik'; }
+  else if (res.total >= 70) { badge.className = 'badge badge-orange'; badge.textContent = 'Baik / On Track'; }
+  else { badge.className = 'badge badge-danger'; badge.textContent = 'Perlu Perhatian'; }
+
+  document.getElementById('dashHeroSummary').textContent =
+    `${res.metrics.plansCount} Plan • ${res.metrics.prodsCount} Produksi • ${res.metrics.usulanCount} Usulan • ${res.metrics.initCount} Inisiatif (${formatMonthID(bulan)})`;
+
+  // 5 KPI Cards
+  document.getElementById('dashKpiCards').innerHTML = res.kpis.map(k => `
+    <div class="kpi-card">
+      <div class="kpi-card-top">
+        <span>${k.title}</span>
+        <span class="badge badge-info">${formatNum(k.pct, 0)}%</span>
+      </div>
+      <div class="kpi-score-num">${formatNum(k.score, 1)} <span style="font-size:13px;font-weight:600;color:var(--text-muted);">/ ${k.weight}</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, k.pct)}%;"></div></div>
+      <div class="kpi-desc">${k.detail}</div>
+    </div>
+  `).join('');
+
+  // Warnings Panel
+  const warnings = [];
+  const today = new Date().toISOString().slice(0, 10);
+  const overdueProd = state.Produksi.filter(p => p.tanggalRencana && p.tanggalTayang && p.tanggalTayang > p.tanggalRencana && (!brand || p.brand === brand));
+  overdueProd.slice(0, 3).forEach(p => {
+    warnings.push({ type: 'danger', text: `Konten telat tayang: "${p.judul}" (${p.brand}) — rencana ${formatDateID(p.tanggalRencana)}, tayang ${formatDateID(p.tanggalTayang)}.` });
+  });
+
+  const unapprovedPlans = state.ContentPlan.filter(p => p.bulan === bulan && p.status !== 'Disetujui' && (!brand || p.brand === brand));
+  if (unapprovedPlans.length > 0) {
+    warnings.push({ type: 'warning', text: `Ada ${unapprovedPlans.length} item Content Plan bulan ${formatMonthID(bulan)} yang belum Disetujui.` });
+  }
+
+  const pendingUsulan = state.Usulan.filter(u => u.status === 'Diajukan' || (u.status === 'Dijalankan' && !u.metrikSesudah));
+  if (pendingUsulan.length > 0) {
+    warnings.push({ type: 'warning', text: `Ada ${pendingUsulan.length} usulan evaluasi yang belum ada hasil/tindak lanjut.` });
+  }
+
+  if (warnings.length === 0) {
+    warnings.push({ type: 'success', text: 'Semua indikator aman! Tidak ada konten lewat deadline atau plan tertunda.' });
+  }
+
+  document.getElementById('dashWarnings').innerHTML = warnings.map(w => `
+    <div class="alert-item ${w.type}">${escapeHtml(w.text)}</div>
+  `).join('');
+
+  // Charts
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+  const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+  // Monthly trend (6 bulan terakhir)
+  const months = [5, 4, 3, 2, 1, 0].map(off => getPrevMonthStr(bulan, off));
+  const monthLabels = months.map(m => {
+    const [y, mm] = m.split('-').map(Number);
+    return new Date(y, mm - 1, 1).toLocaleDateString('id-ID', { month: 'short' });
+  });
+  const monthScores = months.map(m => Number(hitungSkorKPI(m, brand).total.toFixed(1)));
+
+  if (charts.monthly) charts.monthly.destroy();
+  charts.monthly = new Chart(document.getElementById('chartMonthlyTrend'), {
+    type: 'line',
+    data: {
+      labels: monthLabels,
+      datasets: [{
+        label: 'Skor Total KPI',
+        data: monthScores,
+        borderColor: '#f97316',
+        backgroundColor: 'rgba(249,115,22,0.15)',
+        fill: true,
+        tension: 0.35,
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: '#0f2942'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
+        x: { grid: { display: false }, ticks: { color: tickColor } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Weekly trend (4 minggu bulan terpilih)
+  const weekScores = [1, 2, 3, 4].map(w => {
+    const start = (w - 1) * 7 + 1;
+    const end = w === 4 ? 31 : w * 7;
+    const wProds = state.Produksi.filter(p => {
+      if (!p.tanggalRencana || !p.tanggalRencana.startsWith(bulan)) return false;
+      if (brand && p.brand !== brand) return false;
+      const day = Number(p.tanggalRencana.slice(8, 10));
+      return day >= start && day <= end;
+    });
+    if (wProds.length === 0) return 0;
+    const ot = wProds.filter(p => p.tanggalTayang && p.tanggalTayang <= p.tanggalRencana).length / wProds.length;
+    const fp = wProds.filter(p => p.firstPass === 'Y').length / wProds.length;
+    const qc = wProds.filter(p => p.lolosQC === 'Y').length / wProds.length;
+    return Number((((ot + fp + qc) / 3) * 100).toFixed(1));
+  });
+
+  if (charts.weekly) charts.weekly.destroy();
+  charts.weekly = new Chart(document.getElementById('chartWeeklyTrend'), {
+    type: 'bar',
+    data: {
+      labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+      datasets: [{
+        label: 'Skor Eksekusi (%)',
+        data: weekScores,
+        backgroundColor: ['#0f2942', '#1e4d7b', '#2563eb', '#f97316'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
+        x: { grid: { display: false }, ticks: { color: tickColor } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+/* ============================================================================
+   8. RENDER & CRUD TAB 2: CONTENT PLAN (KPI 1)
+============================================================================ */
+function renderContentPlan() {
+  const q = (document.getElementById('planSearch').value || '').toLowerCase();
+  const bulan = document.getElementById('planMonthFilter').value || '';
+  const brand = document.getElementById('planBrandFilter').value || '';
+  const status = document.getElementById('planStatusFilter').value || '';
+
+  let list = state.ContentPlan.filter(p => {
+    if (bulan && p.bulan !== bulan && !(p.tanggalRencana || '').startsWith(bulan)) return false;
+    if (brand && p.brand !== brand) return false;
+    if (status && p.status !== status) return false;
+    if (q && !`${p.judul} ${p.campaign} ${p.pilar} ${p.kanal}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list = applySort(list, sortState.plan, 'tanggalRencana', 'asc');
+
+  // Stats
+  const kpi = hitungSkorKPI(bulan || getCurrentMonthStr(), brand);
+  document.getElementById('planStats').innerHTML = `
+    <div class="stat-mini"><div class="stat-mini-label">Total Plan</div><div class="stat-mini-val">${list.length}</div><div class="stat-mini-sub">${formatMonthID(bulan || getCurrentMonthStr())}</div></div>
+    <div class="stat-mini"><div class="stat-mini-label">Campaign/Pilar Alignment</div><div class="stat-mini-val">${formatNum(kpi.metrics.campaignAlignPct, 0)}%</div><div class="stat-mini-sub">Target: ${state.settings.targetCampaign}%</div></div>
+    <div class="stat-mini"><div class="stat-mini-label">Status Persetujuan Plan</div><div class="stat-mini-val">${kpi.metrics.onTimePlan ? 'Tepat Waktu' : 'Belum'}</div><div class="stat-mini-sub">Tenggat: ${formatDateID(kpi.metrics.tenggatDate)}</div></div>
+  `;
+
+  // Table
+  const statusBadge = (s) => {
+    if (s === 'Disetujui') return 'badge-success';
+    if (s === 'Diajukan') return 'badge-info';
+    if (s === 'Ditolak') return 'badge-danger';
+    return 'badge-neutral';
+  };
+
+  document.getElementById('planTableBody').innerHTML = list.length ? list.map(p => `
+    <tr>
+      <td style="white-space:nowrap;"><strong>${formatDateID(p.tanggalRencana)}</strong><div class="form-hint">${escapeHtml(p.id)}</div></td>
+      <td><span class="badge ${p.brand.includes('SADU') ? 'badge-orange' : 'badge-info'}">${escapeHtml(p.brand)}</span></td>
+      <td><strong>${escapeHtml(p.judul)}</strong><div class="form-hint">${escapeHtml(p.catatan || '')}</div></td>
+      <td>${escapeHtml(p.pilar || '-')}<div class="form-hint">${p.campaign ? 'Campaign: ' + escapeHtml(p.campaign) : '<span style="color:var(--danger-text)">Tanpa campaign</span>'}</div></td>
+      <td>${escapeHtml(p.kanal)}<div class="form-hint">${escapeHtml(p.format)}</div></td>
+      <td><span class="badge ${statusBadge(p.status)}">${escapeHtml(p.status)}</span>${p.tanggalDisetujui ? `<div class="form-hint">${formatDateID(p.tanggalDisetujui)}</div>` : ''}</td>
+      <td class="actions-cell">
+        <button class="btn btn-outline btn-sm" onclick="openPlanModal('${p.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRow('ContentPlan','${p.id}')">Hapus</button>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada Content Plan untuk filter ini.</td></tr>`;
+
+  // Calendar view
+  renderPlanCalendar(bulan || getCurrentMonthStr(), list);
+}
+
+function renderPlanCalendar(bulan, list) {
+  document.getElementById('planCalTitle').textContent = `Kalender Konten — ${formatMonthID(bulan)}`;
+  const [y, m] = bulan.split('-').map(Number);
+  const firstDay = new Date(y, m - 1, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  let html = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(d => `<div class="cal-day-header">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${bulan}-${String(d).padStart(2, '0')}`;
+    const items = list.filter(p => p.tanggalRencana === ds);
+    html += `<div class="cal-cell ${ds === todayStr ? 'today' : ''}">
+      <div class="cal-date-num">${d}</div>
+      ${items.map(it => `<div class="cal-chip ${it.brand.includes('SADU') ? 'sadu' : ''}" title="${escapeHtml(it.judul)}" onclick="openPlanModal('${it.id}')">${escapeHtml(it.judul)}</div>`).join('')}
+    </div>`;
+  }
+  document.getElementById('planCalendarGrid').innerHTML = html;
+}
+
+function openPlanModal(editId = null) {
+  const row = editId ? state.ContentPlan.find(x => x.id === editId) : null;
+  const s = state.settings;
+  const curM = document.getElementById('planMonthFilter').value || getCurrentMonthStr();
+
+  document.getElementById('formModalTitle').textContent = row ? 'Edit Content Plan' : 'Tambah Content Plan Baru';
+  document.getElementById('formModalBody').innerHTML = `
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Bulan Plan</label>
+        <input type="month" id="fPlanBulan" class="form-control" value="${row?.bulan || curM}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Brand</label>
+        <select id="fPlanBrand" class="form-control">${s.brands.map(b => `<option ${row?.brand === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Judul / Ide Konten *</label>
+      <input type="text" id="fPlanJudul" class="form-control" value="${escapeHtml(row?.judul || '')}" placeholder="Contoh: POV Bikin Kopi Susu Gula Aren" />
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Pilar Konten</label>
+        <select id="fPlanPilar" class="form-control">${s.pilars.map(p => `<option ${row?.pilar === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Campaign Terkait</label>
+        <input type="text" id="fPlanCampaign" class="form-control" value="${escapeHtml(row?.campaign || '')}" placeholder="Nama campaign (opsional)" />
+      </div>
+    </div>
+    <div class="form-grid-3">
+      <div class="form-group">
+        <label class="form-label">Kanal</label>
+        <select id="fPlanKanal" class="form-control">${s.kanals.map(k => `<option ${row?.kanal === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Format</label>
+        <select id="fPlanFormat" class="form-control">${s.formats.map(f => `<option ${row?.format === f ? 'selected' : ''}>${escapeHtml(f)}</option>`).join('')}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal Rencana Tayang</label>
+        <input type="date" id="fPlanTgl" class="form-control" value="${row?.tanggalRencana || `${curM}-01`}" />
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select id="fPlanStatus" class="form-control">
+          ${['Draft', 'Diajukan', 'Disetujui', 'Ditolak'].map(st => `<option ${row?.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal Disetujui</label>
+        <input type="date" id="fPlanTglAcc" class="form-control" value="${row?.tanggalDisetujui || ''}" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Catatan</label>
+      <textarea id="fPlanCatatan" class="form-control" placeholder="Catatan produksi atau arahan kreatif...">${escapeHtml(row?.catatan || '')}</textarea>
+    </div>
+  `;
+
+  document.getElementById('formModalSaveBtn').onclick = () => {
+    const judul = document.getElementById('fPlanJudul').value.trim();
+    if (!judul) return showToast('Judul konten wajib diisi.', 'error');
+    const data = {
+      id: row ? row.id : uid('CP'),
+      bulan: document.getElementById('fPlanBulan').value,
+      brand: document.getElementById('fPlanBrand').value,
+      judul,
+      pilar: document.getElementById('fPlanPilar').value,
+      campaign: document.getElementById('fPlanCampaign').value.trim(),
+      kanal: document.getElementById('fPlanKanal').value,
+      format: document.getElementById('fPlanFormat').value,
+      tanggalRencana: document.getElementById('fPlanTgl').value,
+      status: document.getElementById('fPlanStatus').value,
+      tanggalDisetujui: document.getElementById('fPlanTglAcc').value,
+      catatan: document.getElementById('fPlanCatatan').value.trim()
+    };
+    upsertRow('ContentPlan', data, !!row);
+    closeModal('formModal');
+  };
+  openModal('formModal');
+}
+
+/* ============================================================================
+   9. RENDER & CRUD TAB 3: LOG PRODUKSI (KPI 2 & 3)
+============================================================================ */
+function renderProduksi() {
+  const q = (document.getElementById('prodSearch').value || '').toLowerCase();
+  const bulan = document.getElementById('prodMonthFilter').value || '';
+  const brand = document.getElementById('prodBrandFilter').value || '';
+  const kanal = document.getElementById('prodKanalFilter').value || '';
+
+  let list = state.Produksi.filter(p => {
+    if (bulan && !(p.tanggalRencana || p.tanggalTayang || '').startsWith(bulan)) return false;
+    if (brand && p.brand !== brand) return false;
+    if (kanal && p.kanal !== kanal) return false;
+    if (q && !`${p.judul} ${p.format} ${p.brand}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list = applySort(list, sortState.prod, 'tanggalRencana', 'desc');
+
+  // Auto metrics
+  const total = list.length;
+  const ot = total ? (list.filter(p => p.tanggalTayang && p.tanggalRencana && p.tanggalTayang <= p.tanggalRencana).length / total) * 100 : 0;
+  const fp = total ? (list.filter(p => p.firstPass === 'Y').length / total) * 100 : 0;
+  const qc = total ? (list.filter(p => p.lolosQC === 'Y').length / total) * 100 : 0;
+  const briefAvg = total ? list.reduce((acc, p) => acc + ((p.brief || '').split(',').filter(Boolean).length / BRIEF_ITEMS.length) * 100, 0) / total : 0;
+
+  document.getElementById('prodStats').innerHTML = `
+    <div class="stat-mini"><div class="stat-mini-label">On-Time Rate</div><div class="stat-mini-val">${formatNum(ot, 0)}%</div><div class="stat-mini-sub">Target: ${state.settings.targetOnTime}%</div></div>
+    <div class="stat-mini"><div class="stat-mini-label">First-Pass Approval</div><div class="stat-mini-val">${formatNum(fp, 0)}%</div><div class="stat-mini-sub">Target: ${state.settings.targetFirstPass}%</div></div>
+    <div class="stat-mini"><div class="stat-mini-label">QC Pass Rate</div><div class="stat-mini-val">${formatNum(qc, 0)}%</div><div class="stat-mini-sub">Target: ${state.settings.targetQC}%</div></div>
+    <div class="stat-mini"><div class="stat-mini-label">Kepatuhan Brief</div><div class="stat-mini-val">${formatNum(briefAvg, 0)}%</div><div class="stat-mini-sub">Target: ${state.settings.targetBrief}%</div></div>
+  `;
+
+  document.getElementById('prodTableBody').innerHTML = list.length ? list.map(p => {
+    const isLate = p.tanggalTayang && p.tanggalRencana && p.tanggalTayang > p.tanggalRencana;
+    const bCount = (p.brief || '').split(',').filter(Boolean).length;
+    const bPct = Math.round((bCount / BRIEF_ITEMS.length) * 100);
+    return `
+      <tr>
+        <td style="white-space:nowrap;">
+          <div>Renc: ${formatDateID(p.tanggalRencana)}</div>
+          <div class="form-hint">Tayang: <strong style="color:${isLate ? 'var(--danger-text)' : 'var(--success-text)'}">${formatDateID(p.tanggalTayang)}</strong></div>
+        </td>
+        <td><span class="badge ${p.brand.includes('SADU') ? 'badge-orange' : 'badge-info'}">${escapeHtml(p.brand)}</span></td>
+        <td>
+          <strong>${escapeHtml(p.judul)}</strong>
+          <div class="form-hint">${escapeHtml(p.kanal)} • ${escapeHtml(p.format)} ${p.link ? `• <a href="${escapeHtml(p.link)}" target="_blank">Link</a>` : ''}</div>
+        </td>
+        <td><strong>${p.jumlahRevisi ?? 0}x</strong></td>
+        <td>
+          <span class="badge ${p.firstPass === 'Y' ? 'badge-success' : 'badge-warning'}">1st: ${p.firstPass}</span>
+          <span class="badge ${p.lolosQC === 'Y' ? 'badge-success' : 'badge-danger'}">QC: ${p.lolosQC}</span>
+        </td>
+        <td>
+          <strong>${bPct}%</strong> (${bCount}/${BRIEF_ITEMS.length})
+          <div class="progress-bar" style="width:90px;margin-top:4px;"><div class="progress-fill" style="width:${bPct}%;"></div></div>
+        </td>
+        <td class="actions-cell">
+          <button class="btn btn-outline btn-sm" onclick="openProduksiModal('${p.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRow('Produksi','${p.id}')">Hapus</button>
+        </td>
+      </tr>
+    `;
+  }).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada Log Produksi.</td></tr>`;
+}
+
+function openProduksiModal(editId = null) {
+  const row = editId ? state.Produksi.find(x => x.id === editId) : null;
+  const s = state.settings;
+  const today = new Date().toISOString().slice(0, 10);
+  const selectedBrief = new Set((row?.brief || 'hook,durasi,rasio,cta,pesan').split(',').filter(Boolean));
+
+  document.getElementById('formModalTitle').textContent = row ? 'Edit Log Produksi' : 'Input Cepat Log Produksi';
+  document.getElementById('formModalBody').innerHTML = `
+    <div class="form-group">
+      <label class="form-label">Link ke Content Plan (Opsional)</label>
+      <select id="fProdPlanId" class="form-control">
+        <option value="">-- Tidak terhubung / Konten reaktif --</option>
+        ${state.ContentPlan.map(cp => `<option value="${cp.id}" ${row?.planId === cp.id ? 'selected' : ''}>${cp.id} — ${escapeHtml(cp.judul)} (${escapeHtml(cp.brand)})</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Brand</label>
+        <select id="fProdBrand" class="form-control">${s.brands.map(b => `<option ${row?.brand === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Judul Konten *</label>
+        <input type="text" id="fProdJudul" class="form-control" value="${escapeHtml(row?.judul || '')}" />
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Kanal</label>
+        <select id="fProdKanal" class="form-control">${s.kanals.map(k => `<option ${row?.kanal === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Format</label>
+        <select id="fProdFormat" class="form-control">${s.formats.map(f => `<option ${row?.format === f ? 'selected' : ''}>${escapeHtml(f)}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="form-grid-3">
+      <div class="form-group">
+        <label class="form-label">Tanggal Rencana</label>
+        <input type="date" id="fProdTglRenc" class="form-control" value="${row?.tanggalRencana || today}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal Tayang</label>
+        <input type="date" id="fProdTglTay" class="form-control" value="${row?.tanggalTayang || today}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jumlah Revisi</label>
+        <input type="number" id="fProdRevisi" class="form-control" min="0" value="${row?.jumlahRevisi ?? 0}" />
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Disetujui di Revisi Pertama?</label>
+        <select id="fProdFirstPass" class="form-control">
+          <option value="Y" ${row?.firstPass !== 'N' ? 'selected' : ''}>Y (Ya)</option>
+          <option value="N" ${row?.firstPass === 'N' ? 'selected' : ''}>N (Tidak)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lolos QC?</label>
+        <select id="fProdQC" class="form-control">
+          <option value="Y" ${row?.lolosQC !== 'N' ? 'selected' : ''}>Y (Lolos)</option>
+          <option value="N" ${row?.lolosQC === 'N' ? 'selected' : ''}>N (Tidak Lolos)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Checklist Kepatuhan Brief</label>
+      <div class="checklist-grid">
+        ${BRIEF_ITEMS.map(it => `
+          <label class="check-item">
+            <input type="checkbox" class="fProdBriefCheck" value="${it.key}" ${selectedBrief.has(it.key) ? 'checked' : ''} />
+            <span>${it.label}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Link Konten</label>
+        <input type="url" id="fProdLink" class="form-control" value="${escapeHtml(row?.link || '')}" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Catatan</label>
+        <input type="text" id="fProdCatatan" class="form-control" value="${escapeHtml(row?.catatan || '')}" />
+      </div>
+    </div>
+  `;
+
+  // Auto-fill saat memilih Content Plan
+  document.getElementById('fProdPlanId').onchange = (e) => {
+    const cp = state.ContentPlan.find(x => x.id === e.target.value);
+    if (cp) {
+      document.getElementById('fProdBrand').value = cp.brand;
+      document.getElementById('fProdJudul').value = cp.judul;
+      document.getElementById('fProdKanal').value = cp.kanal;
+      document.getElementById('fProdFormat').value = cp.format;
+      if (cp.tanggalRencana) document.getElementById('fProdTglRenc').value = cp.tanggalRencana;
+    }
+  };
+
+  document.getElementById('formModalSaveBtn').onclick = () => {
+    const judul = document.getElementById('fProdJudul').value.trim();
+    if (!judul) return showToast('Judul konten wajib diisi.', 'error');
+    const brief = Array.from(document.querySelectorAll('.fProdBriefCheck:checked')).map(c => c.value).join(',');
+    const data = {
+      id: row ? row.id : uid('PR'),
+      planId: document.getElementById('fProdPlanId').value,
+      brand: document.getElementById('fProdBrand').value,
+      judul,
+      kanal: document.getElementById('fProdKanal').value,
+      format: document.getElementById('fProdFormat').value,
+      tanggalRencana: document.getElementById('fProdTglRenc').value,
+      tanggalTayang: document.getElementById('fProdTglTay').value,
+      jumlahRevisi: Number(document.getElementById('fProdRevisi').value || 0),
+      firstPass: document.getElementById('fProdFirstPass').value,
+      lolosQC: document.getElementById('fProdQC').value,
+      brief,
+      link: document.getElementById('fProdLink').value.trim(),
+      catatan: document.getElementById('fProdCatatan').value.trim()
+    };
+    upsertRow('Produksi', data, !!row);
+    closeModal('formModal');
+  };
+  openModal('formModal');
+}
+
+/* ============================================================================
+   10. RENDER & CRUD TAB 4: PERFORMA KONTEN (KPI 4)
+============================================================================ */
+function calcER(pf) {
+  const reach = Number(pf.reach || 0);
+  if (reach <= 0) return 0;
+  const eng = Number(pf.likes || 0) + Number(pf.comments || 0) + Number(pf.shares || 0) + Number(pf.saves || 0);
+  return (eng / reach) * 100;
+}
+
+function getEnrichedPerforma() {
+  return state.Performa.map(pf => {
+    const prod = state.Produksi.find(p => p.id === pf.kontenId) || {};
+    return Object.assign({}, pf, {
+      judul: prod.judul || pf.kontenId,
+      brand: prod.brand || 'Lainnya',
+      kanal: prod.kanal || 'Lainnya',
+      format: prod.format || 'Lainnya',
+      er: calcER(pf)
+    });
+  });
+}
+
+function renderPerforma() {
+  const q = (document.getElementById('perfSearch').value || '').toLowerCase();
+  const bulan = document.getElementById('perfMonthFilter').value || '';
+  const brand = document.getElementById('perfBrandFilter').value || '';
+
+  let list = getEnrichedPerforma().filter(p => {
+    if (bulan && !(p.tanggalAmbil || '').startsWith(bulan)) return false;
+    if (brand && p.brand !== brand) return false;
+    if (q && !`${p.judul} ${p.kanal} ${p.format}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list = applySort(list, sortState.perf, 'er', 'desc');
+
+  // Table
+  document.getElementById('perfTableBody').innerHTML = list.length ? list.map(p => `
+    <tr>
+      <td style="white-space:nowrap;">${formatDateID(p.tanggalAmbil)}</td>
+      <td><strong>${escapeHtml(p.judul)}</strong><div class="form-hint">${escapeHtml(p.brand)} • ${escapeHtml(p.kanal)} (${escapeHtml(p.format)})</div></td>
+      <td>${formatNum(p.views)}</td>
+      <td>${formatNum(p.reach)}</td>
+      <td class="form-hint">${formatNum(p.likes)} / ${formatNum(p.comments)} / ${formatNum(p.shares)} / ${formatNum(p.saves)}</td>
+      <td><span class="badge ${p.er >= 7 ? 'badge-success' : p.er >= 4 ? 'badge-info' : 'badge-warning'}">${formatNum(p.er, 2)}%</span></td>
+      <td>+${formatNum(p.followers)}</td>
+      <td class="actions-cell">
+        <button class="btn btn-outline btn-sm" onclick="openPerformaModal('${p.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRow('Performa','${p.id}')">Hapus</button>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data performa konten.</td></tr>`;
+
+  // Top 5 & Bottom 5
+  const byER = [...list].sort((a, b) => b.er - a.er);
+  const top5 = byER.slice(0, 5);
+  const bot5 = [...byER].reverse().slice(0, 5);
+
+  document.getElementById('perfTopBottom').innerHTML = `
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--success-text);margin-bottom:6px;">TOP 5 KONTEN</div>
+      ${top5.map((x, i) => `<div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--border);">${i + 1}. <strong>${escapeHtml(x.judul.slice(0, 28))}</strong><br><span class="form-hint">${formatNum(x.er, 2)}% ER • ${formatNum(x.views)} views</span></div>`).join('') || '<div class="form-hint">-</div>'}
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--danger-text);margin-bottom:6px;">BOTTOM 5 KONTEN</div>
+      ${bot5.map((x, i) => `<div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--border);">${i + 1}. <strong>${escapeHtml(x.judul.slice(0, 28))}</strong><br><span class="form-hint">${formatNum(x.er, 2)}% ER • ${formatNum(x.views)} views</span></div>`).join('') || '<div class="form-hint">-</div>'}
+    </div>
+  `;
+
+  // Group average ER
+  const groupAvg = (arr, key) => {
+    const map = {};
+    arr.forEach(item => {
+      const k = item[key] || 'Lainnya';
+      if (!map[k]) map[k] = { sum: 0, count: 0, views: 0 };
+      map[k].sum += item.er;
+      map[k].count += 1;
+      map[k].views += Number(item.views || 0);
+    });
+    const labels = Object.keys(map);
+    const ers = labels.map(k => Number((map[k].sum / map[k].count).toFixed(2)));
+    const views = labels.map(k => map[k].views);
+    return { labels, ers, views };
+  };
+
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+  const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+  const gKanal = groupAvg(list, 'kanal');
+  if (charts.pKanal) charts.pKanal.destroy();
+  charts.pKanal = new Chart(document.getElementById('chartPerfKanal'), {
+    type: 'bar',
+    data: { labels: gKanal.labels, datasets: [{ label: 'Avg ER %', data: gKanal.ers, backgroundColor: '#0f2942', borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: gridColor }, ticks: { color: tickColor } }, x: { ticks: { color: tickColor } } }, plugins: { legend: { display: false } } }
+  });
+
+  const gFormat = groupAvg(list, 'format');
+  if (charts.pFormat) charts.pFormat.destroy();
+  charts.pFormat = new Chart(document.getElementById('chartPerfFormat'), {
+    type: 'bar',
+    data: { labels: gFormat.labels, datasets: [{ label: 'Avg ER %', data: gFormat.ers, backgroundColor: '#f97316', borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: gridColor }, ticks: { color: tickColor } }, x: { ticks: { color: tickColor } } }, plugins: { legend: { display: false } } }
+  });
+
+  const gBrand = groupAvg(list, 'brand');
+  if (charts.pBrand) charts.pBrand.destroy();
+  charts.pBrand = new Chart(document.getElementById('chartPerfBrand'), {
+    type: 'bar',
+    data: {
+      labels: gBrand.labels,
+      datasets: [
+        { label: 'Total Views', data: gBrand.views, backgroundColor: '#2563eb', borderRadius: 6, yAxisID: 'y' },
+        { label: 'Avg ER %', data: gBrand.ers, backgroundColor: '#f97316', borderRadius: 6, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { position: 'left', grid: { color: gridColor }, ticks: { color: tickColor } },
+        y1: { position: 'right', grid: { display: false }, ticks: { color: '#f97316' } },
+        x: { ticks: { color: tickColor } }
+      }
+    }
+  });
+}
+
+function openPerformaModal(editId = null) {
+  const row = editId ? state.Performa.find(x => x.id === editId) : null;
+  const today = new Date().toISOString().slice(0, 10);
+
+  document.getElementById('formModalTitle').textContent = row ? 'Edit Metrik Performa' : 'Input Metrik Performa Konten';
+  document.getElementById('formModalBody').innerHTML = `
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Pilih Konten (dari Log Produksi) *</label>
+        <select id="fPerfKontenId" class="form-control">
+          ${state.Produksi.map(p => `<option value="${p.id}" ${row?.kontenId === p.id ? 'selected' : ''}>${escapeHtml(p.judul)} — ${escapeHtml(p.brand)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal Ambil Data</label>
+        <input type="date" id="fPerfTgl" class="form-control" value="${row?.tanggalAmbil || today}" />
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Views</label><input type="number" id="fPerfViews" class="form-control" min="0" value="${row?.views ?? 0}" /></div>
+      <div class="form-group"><label class="form-label">Reach *</label><input type="number" id="fPerfReach" class="form-control" min="0" value="${row?.reach ?? 0}" /></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Likes</label><input type="number" id="fPerfLikes" class="form-control" min="0" value="${row?.likes ?? 0}" /></div>
+      <div class="form-group"><label class="form-label">Comments</label><input type="number" id="fPerfComments" class="form-control" min="0" value="${row?.comments ?? 0}" /></div>
+      <div class="form-group"><label class="form-label">Shares</label><input type="number" id="fPerfShares" class="form-control" min="0" value="${row?.shares ?? 0}" /></div>
+      <div class="form-group"><label class="form-label">Saves</label><input type="number" id="fPerfSaves" class="form-control" min="0" value="${row?.saves ?? 0}" /></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Rata-rata Durasi Tonton</label><input type="text" id="fPerfWatch" class="form-control" value="${escapeHtml(row?.avgWatch || '')}" placeholder="cth: 15 dtk" /></div>
+      <div class="form-group"><label class="form-label">Followers Didapat</label><input type="number" id="fPerfFollowers" class="form-control" min="0" value="${row?.followers ?? 0}" /></div>
+    </div>
+  `;
+
+  document.getElementById('formModalSaveBtn').onclick = () => {
+    const data = {
+      id: row ? row.id : uid('PF'),
+      kontenId: document.getElementById('fPerfKontenId').value,
+      tanggalAmbil: document.getElementById('fPerfTgl').value,
+      views: Number(document.getElementById('fPerfViews').value || 0),
+      reach: Number(document.getElementById('fPerfReach').value || 0),
+      likes: Number(document.getElementById('fPerfLikes').value || 0),
+      comments: Number(document.getElementById('fPerfComments').value || 0),
+      shares: Number(document.getElementById('fPerfShares').value || 0),
+      saves: Number(document.getElementById('fPerfSaves').value || 0),
+      avgWatch: document.getElementById('fPerfWatch').value.trim(),
+      followers: Number(document.getElementById('fPerfFollowers').value || 0)
+    };
+    upsertRow('Performa', data, !!row);
+    closeModal('formModal');
+  };
+  openModal('formModal');
+}
+
+/* ============================================================================
+   11. RENDER & CRUD TAB 5: EVALUASI & USULAN (KPI 4)
+============================================================================ */
+function renderUsulan() {
+  const q = (document.getElementById('usulanSearch').value || '').toLowerCase();
+  const bulan = document.getElementById('usulanMonthFilter').value || '';
+  const brand = document.getElementById('usulanBrandFilter').value || '';
+  const status = document.getElementById('usulanStatusFilter').value || '';
+
+  let list = state.Usulan.filter(u => {
+    if (bulan && !(u.tanggal || '').startsWith(bulan)) return false;
+    if (brand && u.brand !== brand) return false;
+    if (status && u.status !== status) return false;
+    if (q && !`${u.temuan} ${u.usulan} ${u.kesimpulan}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list = applySort(list, sortState.usulan, 'tanggal', 'desc');
+
+  const execCount = list.filter(u => u.status === 'Dijalankan').length;
+  const execPct = list.length ? (execCount / list.length) * 100 : 0;
+  const posCount = list.filter(u => /positif|naik|meningkat/i.test(u.kesimpulan || '')).length;
+  const posPct = execCount ? (posCount / execCount) * 100 : 0;
+
+  document.getElementById('usulanStats').innerHTML = `
+    <div class="stat-mini"><div class="stat-mini-label">Jumlah Usulan</div><div class="stat-mini-val">${list.length}</div><div class="stat-mini-sub">Target: min. ${state.settings.targetUsulan}/bulan</div></div>
+    <div class="stat-mini"><div class="stat-mini-label">% Usulan Dijalankan</div><div class="stat-mini-val">${formatNum(execPct, 0)}%</div><div class="stat-mini-sub">${execCount} dari ${list.length} usulan</div></div>
+    <div class="stat-mini"><div class="stat-mini-label">% Berdampak Positif</div><div class="stat-mini-val">${formatNum(posPct, 0)}%</div><div class="stat-mini-sub">${posCount} usulan hasil positif</div></div>
+  `;
+
+  document.getElementById('usulanTableBody').innerHTML = list.length ? list.map(u => `
+    <tr>
+      <td style="white-space:nowrap;">${formatDateID(u.tanggal)}</td>
+      <td><span class="badge ${u.brand.includes('SADU') ? 'badge-orange' : 'badge-info'}">${escapeHtml(u.brand)}</span></td>
+      <td>${escapeHtml(u.temuan)}</td>
+      <td><strong>${escapeHtml(u.usulan)}</strong>${u.link ? `<div><a href="${escapeHtml(u.link)}" target="_blank" class="form-hint">Link data</a></div>` : ''}</td>
+      <td><span class="form-hint">${escapeHtml(u.metrikSebelum || '-')} → <strong>${escapeHtml(u.metrikSesudah || '-')}</strong></span><div class="form-hint">${escapeHtml(u.kesimpulan || '')}</div></td>
+      <td><span class="badge ${u.status === 'Dijalankan' ? 'badge-success' : u.status === 'Ditolak' ? 'badge-danger' : 'badge-warning'}">${escapeHtml(u.status)}</span></td>
+      <td class="actions-cell">
+        <button class="btn btn-outline btn-sm" onclick="openUsulanModal('${u.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRow('Usulan','${u.id}')">Hapus</button>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada evaluasi/usulan.</td></tr>`;
+}
+
+function openUsulanModal(editId = null) {
+  const row = editId ? state.Usulan.find(x => x.id === editId) : null;
+  const s = state.settings;
+  const today = new Date().toISOString().slice(0, 10);
+
+  document.getElementById('formModalTitle').textContent = row ? 'Edit Evaluasi & Usulan' : 'Tambah Evaluasi & Usulan';
+  document.getElementById('formModalBody').innerHTML = `
+    <div class="form-grid-3">
+      <div class="form-group"><label class="form-label">Tanggal</label><input type="date" id="fUsTgl" class="form-control" value="${row?.tanggal || today}" /></div>
+      <div class="form-group"><label class="form-label">Brand</label><select id="fUsBrand" class="form-control">${s.brands.map(b => `<option ${row?.brand === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Status</label><select id="fUsStatus" class="form-control">${['Diajukan','Dijalankan','Ditolak'].map(st => `<option ${row?.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Temuan dari Data *</label><textarea id="fUsTemuan" class="form-control">${escapeHtml(row?.temuan || '')}</textarea></div>
+    <div class="form-group"><label class="form-label">Usulan Perbaikan *</label><textarea id="fUsUsulan" class="form-control">${escapeHtml(row?.usulan || '')}</textarea></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Metrik Sebelum</label><input type="text" id="fUsSeb" class="form-control" value="${escapeHtml(row?.metrikSebelum || '')}" placeholder="cth: ER 4,2%" /></div>
+      <div class="form-group"><label class="form-label">Metrik Sesudah</label><input type="text" id="fUsSes" class="form-control" value="${escapeHtml(row?.metrikSesudah || '')}" placeholder="cth: ER 7,5%" /></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Link Pendukung</label><input type="url" id="fUsLink" class="form-control" value="${escapeHtml(row?.link || '')}" /></div>
+      <div class="form-group"><label class="form-label">Kesimpulan</label><input type="text" id="fUsKes" class="form-control" value="${escapeHtml(row?.kesimpulan || '')}" placeholder="Tulis 'Positif' bila berhasil" /></div>
+    </div>
+  `;
+
+  document.getElementById('formModalSaveBtn').onclick = () => {
+    const temuan = document.getElementById('fUsTemuan').value.trim();
+    const usulan = document.getElementById('fUsUsulan').value.trim();
+    if (!temuan || !usulan) return showToast('Temuan dan usulan wajib diisi.', 'error');
+    const data = {
+      id: row ? row.id : uid('US'),
+      tanggal: document.getElementById('fUsTgl').value,
+      brand: document.getElementById('fUsBrand').value,
+      temuan, usulan,
+      link: document.getElementById('fUsLink').value.trim(),
+      status: document.getElementById('fUsStatus').value,
+      metrikSebelum: document.getElementById('fUsSeb').value.trim(),
+      metrikSesudah: document.getElementById('fUsSes').value.trim(),
+      kesimpulan: document.getElementById('fUsKes').value.trim()
+    };
+    upsertRow('Usulan', data, !!row);
+    closeModal('formModal');
+  };
+  openModal('formModal');
+}
+
+/* ============================================================================
+   12. RENDER & CRUD TAB 6: INISIATIF & PENGEMBANGAN (KPI 5)
+============================================================================ */
+function renderInisiatif() {
+  const q = (document.getElementById('initSearch').value || '').toLowerCase();
+  const bulan = document.getElementById('initMonthFilter').value || '';
+  const kat = document.getElementById('initKategoriFilter').value || '';
+
+  let list = state.Inisiatif.filter(i => {
+    if (bulan && !(i.tanggal || '').startsWith(bulan)) return false;
+    if (kat && i.kategori !== kat) return false;
+    if (q && !`${i.deskripsi} ${i.dampak} ${i.kategori}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list = applySort(list, sortState.init, 'tanggal', 'desc');
+
+  const kats = ['Inisiatif', 'Skill baru', 'Pelatihan', 'Kolaborasi', 'Apresiasi'];
+  document.getElementById('inisiatifStats').innerHTML =
+    `<div class="stat-mini"><div class="stat-mini-label">Total Bulan Ini</div><div class="stat-mini-val">${list.length}</div><div class="stat-mini-sub">Target: min. ${state.settings.targetInisiatif}/bln</div></div>` +
+    kats.map(k => `<div class="stat-mini"><div class="stat-mini-label">${k}</div><div class="stat-mini-val">${list.filter(x => x.kategori === k).length}</div></div>`).join('');
+
+  document.getElementById('initTableBody').innerHTML = list.length ? list.map(i => `
+    <tr>
+      <td style="white-space:nowrap;">${formatDateID(i.tanggal)}</td>
+      <td><span class="badge badge-info">${escapeHtml(i.kategori)}</span></td>
+      <td><strong>${escapeHtml(i.deskripsi)}</strong></td>
+      <td>${escapeHtml(i.dampak || '-')}</td>
+      <td>${i.link ? `<a href="${escapeHtml(i.link)}" target="_blank">Bukti</a>` : '-'}</td>
+      <td class="actions-cell">
+        <button class="btn btn-outline btn-sm" onclick="openInisiatifModal('${i.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRow('Inisiatif','${i.id}')">Hapus</button>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada entri inisiatif.</td></tr>`;
+}
+
+function openInisiatifModal(editId = null) {
+  const row = editId ? state.Inisiatif.find(x => x.id === editId) : null;
+  const today = new Date().toISOString().slice(0, 10);
+
+  document.getElementById('formModalTitle').textContent = row ? 'Edit Inisiatif / Pengembangan' : 'Tambah Inisiatif / Pengembangan';
+  document.getElementById('formModalBody').innerHTML = `
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Tanggal</label><input type="date" id="fInTgl" class="form-control" value="${row?.tanggal || today}" /></div>
+      <div class="form-group"><label class="form-label">Kategori</label><select id="fInKat" class="form-control">${['Inisiatif','Skill baru','Pelatihan','Kolaborasi','Apresiasi'].map(k => `<option ${row?.kategori === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Deskripsi *</label><textarea id="fInDesc" class="form-control">${escapeHtml(row?.deskripsi || '')}</textarea></div>
+    <div class="form-group"><label class="form-label">Dampak</label><textarea id="fInDampak" class="form-control">${escapeHtml(row?.dampak || '')}</textarea></div>
+    <div class="form-group"><label class="form-label">Link Bukti (Opsional)</label><input type="url" id="fInLink" class="form-control" value="${escapeHtml(row?.link || '')}" /></div>
+  `;
+
+  document.getElementById('formModalSaveBtn').onclick = () => {
+    const deskripsi = document.getElementById('fInDesc').value.trim();
+    if (!deskripsi) return showToast('Deskripsi wajib diisi.', 'error');
+    const data = {
+      id: row ? row.id : uid('IN'),
+      tanggal: document.getElementById('fInTgl').value,
+      kategori: document.getElementById('fInKat').value,
+      deskripsi,
+      dampak: document.getElementById('fInDampak').value.trim(),
+      link: document.getElementById('fInLink').value.trim()
+    };
+    upsertRow('Inisiatif', data, !!row);
+    closeModal('formModal');
+  };
+  openModal('formModal');
+}
+
+/* ============================================================================
+   13. TAB 7: LAPORAN & EXPORT
+============================================================================ */
+function renderLaporan() {
+  const type = document.getElementById('repType').value;
+  const bulan = document.getElementById('repMonth').value || getCurrentMonthStr();
+  const week = Number(document.getElementById('repWeek').value || 1);
+  const brand = document.getElementById('repBrand').value || '';
+  document.getElementById('repWeekWrap').style.display = type === 'mingguan' ? 'block' : 'none';
+
+  const kpi = hitungSkorKPI(bulan, brand);
+  const s = state.settings;
+  const periodLabel = type === 'bulanan' ? formatMonthID(bulan) : `Minggu ke-${week} — ${formatMonthID(bulan)}`;
+
+  const inPeriod = (dateStr) => {
+    if (!dateStr || !dateStr.startsWith(bulan)) return false;
+    if (type === 'bulanan') return true;
+    const d = Number(dateStr.slice(8, 10));
+    const start = (week - 1) * 7 + 1;
+    const end = week === 4 ? 31 : week * 7;
+    return d >= start && d <= end;
+  };
+
+  const prods = state.Produksi.filter(p => inPeriod(p.tanggalTayang || p.tanggalRencana) && (!brand || p.brand === brand));
+  const bestPerfs = getEnrichedPerforma().filter(p => inPeriod(p.tanggalAmbil) && (!brand || p.brand === brand)).sort((a, b) => b.er - a.er).slice(0, 3);
+  const kendala = prods.filter(p => (p.tanggalTayang > p.tanggalRencana) || p.jumlahRevisi >= 2 || p.lolosQC === 'N');
+  const usulans = state.Usulan.filter(u => inPeriod(u.tanggal) && (!brand || u.brand === brand));
+  const inits = state.Inisiatif.filter(i => inPeriod(i.tanggal));
+
+  document.getElementById('reportSheet').innerHTML = `
+    <div class="report-header">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--orange-500);text-transform:uppercase;letter-spacing:0.6px;">Laporan Kinerja KPI ${type.toUpperCase()}</div>
+        <h2 style="font-size:22px;font-weight:800;margin-top:2px;">${escapeHtml(s.nama)}</h2>
+        <div class="form-hint">${escapeHtml(s.jabatan)} • Brand: ${escapeHtml(brand || 'Semua Brand (SADU & Azuraya)')}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700;">Periode: ${periodLabel}</div>
+        <div class="form-hint">Dicetak: ${formatDateID(new Date().toISOString().slice(0, 10))}</div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>1. Skor 5 KPI & Total Capaian</h4>
+      <table>
+        <thead><tr><th>Indikator KPI</th><th>Bobot</th><th>Capaian (%)</th><th>Skor</th><th>Keterangan</th></tr></thead>
+        <tbody>
+          ${kpi.kpis.map(k => `<tr><td><strong>${k.title}</strong></td><td>${k.weight}%</td><td>${formatNum(k.pct, 1)}%</td><td><strong>${formatNum(k.score, 2)}</strong></td><td>${k.detail}</td></tr>`).join('')}
+          <tr style="background:var(--bg-surface-alt);"><td><strong>TOTAL SKOR KPI</strong></td><td><strong>100%</strong></td><td><strong>${formatNum(kpi.total, 1)}%</strong></td><td><strong>${formatNum(kpi.total, 2)} / 100</strong></td><td>${kpi.total >= 85 ? 'Sangat Baik' : kpi.total >= 70 ? 'Baik' : 'Perlu Perbaikan'}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-section">
+      <h4>2. Highlight & Konten Terbaik</h4>
+      ${bestPerfs.length ? `<ul>${bestPerfs.map(p => `<li style="margin:6px 0 6px 18px;"><strong>${escapeHtml(p.judul)}</strong> (${escapeHtml(p.brand)} — ${escapeHtml(p.kanal)}): <strong>${formatNum(p.er, 2)}% ER</strong>, ${formatNum(p.views)} views, +${formatNum(p.followers)} followers.</li>`).join('')}</ul>` : '<p class="form-hint">Belum ada data performa pada periode ini.</p>'}
+    </div>
+
+    <div class="report-section">
+      <h4>3. Kendala (Konten Telat / Revisi Tinggi / QC)</h4>
+      ${kendala.length ? `<ul>${kendala.map(k => `<li style="margin:6px 0 6px 18px;"><strong>${escapeHtml(k.judul)}</strong> (${escapeHtml(k.brand)}): Revisi ${k.jumlahRevisi}x, QC: ${k.lolosQC}, Tayang: ${formatDateID(k.tanggalTayang)} (Rencana: ${formatDateID(k.tanggalRencana)}). ${escapeHtml(k.catatan || '')}</li>`).join('')}</ul>` : '<p class="form-hint">Tidak ada kendala berarti pada periode ini.</p>'}
+    </div>
+
+    <div class="report-section">
+      <h4>4. Evaluasi & Usulan Perbaikan Bulan Depan</h4>
+      ${usulans.length ? `<ul>${usulans.map(u => `<li style="margin:6px 0 6px 18px;"><strong>[${escapeHtml(u.status)}] ${escapeHtml(u.brand)}:</strong> ${escapeHtml(u.usulan)} <em>(${escapeHtml(u.metrikSebelum || '-')} → ${escapeHtml(u.metrikSesudah || 'Menunggu')})</em></li>`).join('')}</ul>` : '<p class="form-hint">Belum ada usulan tercatat.</p>'}
+    </div>
+
+    <div class="report-section">
+      <h4>5. Inisiatif & Pengembangan Diri</h4>
+      ${inits.length ? `<ul>${inits.map(i => `<li style="margin:6px 0 6px 18px;"><strong>[${escapeHtml(i.kategori)}]</strong> ${escapeHtml(i.deskripsi)} — Dampak: ${escapeHtml(i.dampak || '-')}</li>`).join('')}</ul>` : '<p class="form-hint">Belum ada entri inisiatif.</p>'}
+    </div>
+  `;
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportJSON() {
+  downloadFile(`kpi-tracker-backup-${getCurrentMonthStr()}.json`, JSON.stringify(state, null, 2), 'application/json');
+  showToast('Export JSON berhasil diunduh.', 'success');
+}
+
+function exportCSV() {
+  const sheets = ['ContentPlan', 'Produksi', 'Performa', 'Usulan', 'Inisiatif'];
+  let csv = '';
+  sheets.forEach(s => {
+    const rows = state[s];
+    if (!rows.length) return;
+    csv += `\n=== ${s} ===\n`;
+    const headers = Object.keys(rows[0]);
+    csv += headers.join(',') + '\n';
+    rows.forEach(r => {
+      csv += headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',') + '\n';
+    });
+  });
+  downloadFile(`kpi-tracker-export-${getCurrentMonthStr()}.csv`, csv.trim(), 'text/csv;charset=utf-8;');
+  showToast('Export CSV berhasil diunduh.', 'success');
+}
+
+/* ============================================================================
+   14. TAB 8: PENGATURAN
+============================================================================ */
+function renderSettings() {
+  const s = state.settings;
+  document.getElementById('setWebAppUrl').value = s.webAppUrl || '';
+  document.getElementById('setNama').value = s.nama || '';
+  document.getElementById('setJabatan').value = s.jabatan || '';
+  document.getElementById('setTargetOnTime').value = s.targetOnTime;
+  document.getElementById('setTargetFirstPass').value = s.targetFirstPass;
+  document.getElementById('setTargetQC').value = s.targetQC;
+  document.getElementById('setTargetBrief').value = s.targetBrief;
+  document.getElementById('setTargetCampaign').value = s.targetCampaign;
+  document.getElementById('setTargetUsulan').value = s.targetUsulan;
+  document.getElementById('setTargetInisiatif').value = s.targetInisiatif;
+  document.getElementById('setTenggatPlan').value = s.tenggatPlan;
+
+  [0, 1, 2, 3, 4].forEach(i => {
+    document.getElementById(`setBobot${i + 1}`).value = s.bobot[i];
+  });
+  updateBobotHint();
+
+  const renderTags = (arr, key, elId) => {
+    document.getElementById(elId).innerHTML = arr.map((item, idx) => `
+      <span class="tag-pill">${escapeHtml(item)} <button onclick="removeMasterTag('${key}', ${idx})" title="Hapus">×</button></span>
+    `).join('');
+  };
+  renderTags(s.brands, 'brands', 'tagBrands');
+  renderTags(s.kanals, 'kanals', 'tagKanals');
+  renderTags(s.formats, 'formats', 'tagFormats');
+  renderTags(s.pilars, 'pilars', 'tagPilars');
+}
+
+function updateBobotHint() {
+  const sum = [1, 2, 3, 4, 5].reduce((acc, i) => acc + Number(document.getElementById(`setBobot${i}`).value || 0), 0);
+  const el = document.getElementById('bobotTotalHint');
+  el.textContent = `Total saat ini: ${sum}%`;
+  el.style.color = sum === 100 ? 'var(--success-text)' : 'var(--danger-text)';
+}
+
+function saveSettings() {
+  const bobot = [1, 2, 3, 4, 5].map(i => Number(document.getElementById(`setBobot${i}`).value || 0));
+  const sum = bobot.reduce((a, b) => a + b, 0);
+  if (sum !== 100) {
+    showToast(`Total bobot KPI harus 100% (saat ini ${sum}%).`, 'error');
+    return;
+  }
+
+  state.settings = Object.assign({}, state.settings, {
+    webAppUrl: document.getElementById('setWebAppUrl').value.trim(),
+    nama: document.getElementById('setNama').value.trim() || 'Nama Anda',
+    jabatan: document.getElementById('setJabatan').value.trim() || 'Content Strategist & Video Producer',
+    targetOnTime: Number(document.getElementById('setTargetOnTime').value || 90),
+    targetFirstPass: Number(document.getElementById('setTargetFirstPass').value || 80),
+    targetQC: Number(document.getElementById('setTargetQC').value || 95),
+    targetBrief: Number(document.getElementById('setTargetBrief').value || 90),
+    targetCampaign: Number(document.getElementById('setTargetCampaign').value || 100),
+    targetUsulan: Number(document.getElementById('setTargetUsulan').value || 4),
+    targetInisiatif: Number(document.getElementById('setTargetInisiatif').value || 2),
+    tenggatPlan: Number(document.getElementById('setTenggatPlan').value || 25),
+    bobot
+  });
+
+  saveStateLocal();
+  populateAllFilters();
+  renderAll();
+  apiPost('Pengaturan', 'upsert', { id: 'SET-001', key: 'appSettings', value: JSON.stringify(state.settings) });
+  showToast('Pengaturan berhasil disimpan!', 'success');
+}
+
+function addMasterTag(key, inputId) {
+  const val = document.getElementById(inputId).value.trim();
+  if (!val) return;
+  if (!state.settings[key].includes(val)) {
+    state.settings[key].push(val);
+    document.getElementById(inputId).value = '';
+    saveStateLocal();
+    populateAllFilters();
+    renderSettings();
+    showToast(`"${val}" ditambahkan.`, 'success');
+  }
+}
+
+function removeMasterTag(key, idx) {
+  if (state.settings[key].length <= 1) return showToast('Minimal harus tersisa 1 item.', 'error');
+  state.settings[key].splice(idx, 1);
+  saveStateLocal();
+  populateAllFilters();
+  renderSettings();
+}
+
+function confirmLoadDummy() {
+  openConfirm('Muat Ulang Data Contoh?', 'Data lokal saat ini akan diganti dengan data contoh bawaan. Lanjutkan?', () => {
+    const keepUrl = state.settings.webAppUrl;
+    state = buildDummyData();
+    state.settings.webAppUrl = keepUrl;
+    saveStateLocal();
+    populateAllFilters();
+    renderAll();
+    showToast('Data contoh berhasil dimuat ulang!', 'success');
+  });
+}
+
+/* ============================================================================
+   15. CRUD HELPERS & SORTING
+============================================================================ */
+function upsertRow(sheet, data, isEdit) {
+  const arr = state[sheet];
+  const idx = arr.findIndex(x => x.id === data.id);
+  if (idx >= 0) arr[idx] = data;
+  else arr.unshift(data);
+
+  saveStateLocal();
+  renderAll();
+  apiPost(sheet, isEdit ? 'update' : 'create', data);
+  showToast(isEdit ? 'Data berhasil diperbarui.' : 'Data baru berhasil ditambahkan.', 'success');
+}
+
+function deleteRow(sheet, id) {
+  openConfirm('Hapus Data?', `Apakah Anda yakin ingin menghapus item ${id}?`, () => {
+    state[sheet] = state[sheet].filter(x => x.id !== id);
+    saveStateLocal();
+    renderAll();
+    apiPost(sheet, 'delete', { id });
+    showToast('Data berhasil dihapus.', 'success');
+  });
+}
+
+function applySort(arr, sortObj, defaultKey, defaultDir) {
+  const key = sortObj.key || defaultKey;
+  const dir = sortObj.dir || defaultDir;
+  return [...arr].sort((a, b) => {
+    const va = a[key] ?? '';
+    const vb = b[key] ?? '';
+    if (typeof va === 'number' && typeof vb === 'number') return dir === 'asc' ? va - vb : vb - va;
+    return dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+  });
+}
+
+function attachSortListeners(tableId, sortObj, renderFn) {
+  document.querySelectorAll(`#${tableId} th[data-sort]`).forEach(th => {
+    th.onclick = () => {
+      const k = th.dataset.sort;
+      if (sortObj.key === k) sortObj.dir = sortObj.dir === 'asc' ? 'desc' : 'asc';
+      else { sortObj.key = k; sortObj.dir = 'asc'; }
+      renderFn();
+    };
+  });
+}
+
+function renderAll() {
+  renderDashboard();
+  renderContentPlan();
+  renderProduksi();
+  renderPerforma();
+  renderUsulan();
+  renderInisiatif();
+  renderLaporan();
+  renderSettings();
+}
+
+/* ============================================================================
+   16. INIT APP & EVENT LISTENERS
+============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  populateAllFilters();
+
+  // Nav clicks
+  document.querySelectorAll('#sidebarNav .nav-item, #bottomNav button').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Mobile drawer
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  document.getElementById('hamburgerBtn').onclick = () => {
+    sidebar.classList.toggle('open');
+    backdrop.classList.toggle('open');
+  };
+  backdrop.onclick = () => {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
+  };
+
+  // Topbar actions
+  document.getElementById('btnThemeToggle').onclick = toggleTheme;
+  document.getElementById('btnSyncNow').onclick = syncFromServer;
+
+  // Plan view toggle
+  document.getElementById('btnPlanToggleView').onclick = () => {
+    planViewMode = planViewMode === 'table' ? 'calendar' : 'table';
+    document.getElementById('planTableCard').style.display = planViewMode === 'table' ? 'block' : 'none';
+    document.getElementById('planCalendarCard').style.display = planViewMode === 'calendar' ? 'block' : 'none';
+    document.getElementById('btnPlanToggleView').textContent = planViewMode === 'table' ? 'Tampilan Kalender' : 'Tampilan Tabel';
+  };
+
+  // Filters listeners
+  ['dashMonthFilter', 'dashBrandFilter'].forEach(id => document.getElementById(id).addEventListener('change', renderDashboard));
+  ['planSearch', 'planMonthFilter', 'planBrandFilter', 'planStatusFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderContentPlan));
+  ['prodSearch', 'prodMonthFilter', 'prodBrandFilter', 'prodKanalFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderProduksi));
+  ['perfSearch', 'perfMonthFilter', 'perfBrandFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderPerforma));
+  ['usulanSearch', 'usulanMonthFilter', 'usulanBrandFilter', 'usulanStatusFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderUsulan));
+  ['initSearch', 'initMonthFilter', 'initKategoriFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderInisiatif));
+  ['repType', 'repMonth', 'repWeek', 'repBrand'].forEach(id => document.getElementById(id).addEventListener('change', renderLaporan));
+  document.querySelectorAll('.bobot-input').forEach(el => el.addEventListener('input', updateBobotHint));
+
+  // Table sorting
+  attachSortListeners('planTable', sortState.plan, renderContentPlan);
+  attachSortListeners('prodTable', sortState.prod, renderProduksi);
+  attachSortListeners('perfTable', sortState.perf, renderPerforma);
+  attachSortListeners('usulanTable', sortState.usulan, renderUsulan);
+  attachSortListeners('initTable', sortState.init, renderInisiatif);
+
+  // Close modal on backdrop click
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+  });
+
+  // Online/Offline listener
+  window.addEventListener('online', () => {
+    if (state.settings.webAppUrl) setSyncStatus('online', 'Online — Siap Sync');
+  });
+  window.addEventListener('offline', () => setSyncStatus('offline', 'Offline (Cache Lokal)'));
+
+  renderAll();
+
+  if (state.settings.webAppUrl && navigator.onLine) {
+    setSyncStatus('online', 'Online — Siap Sync');
+  } else {
+    setSyncStatus('', 'Mode Lokal / Cache');
+  }
+});
+</script>
+</body>
+</html>
