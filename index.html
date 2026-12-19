@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KPI Tracker — Content Strategist & Video Producer</title>
+  <!-- Favicon (Logo di Tab Browser) -->
+  <link rel="icon" type="image/png" href="Logo.png" />
+  <link rel="apple-touch-icon" href="Logo.png" />
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1032,7 +1035,9 @@
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <div class="brand-logo">KP</div>
+      <div class="brand-logo" style="padding:0;overflow:hidden;background:transparent;">
+        <img src="Logo.png" alt="Logo" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg, var(--orange-500), var(--orange-600))';this.parentElement.textContent='KP';" />
+      </div>
       <div class="brand-text">
         <h1>KPI Tracker</h1>
         <span>Content & Video Producer</span>
